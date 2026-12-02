@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacto | Ferretería Waly</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
+    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+  </div>
+
+  <header class="main-header">
+    <div class="logo"><a href="index.html">Ferretería <strong>Waly</strong></a></div>
+    <form class="search-bar" action="catalogo.html" method="GET">
+      <input type="text" name="q" placeholder="Buscar productos...">
+      <button type="submit">Buscar</button>
+    </form>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem;">
+    <div>
+      <h2>Visítanos o Escríbenos</h2>
+      <p style="margin-bottom:1.5rem;">Estamos listos para asesorarte en tus proyectos de construcción, remodelación o mantenimiento.</p>
+      
+      <div style="background:var(--white); padding:1.5rem; border-radius:8px; border:1px solid var(--border); margin-bottom:1.5rem;">
+        <p style="margin-bottom:0.8rem;"><strong>📍 Dirección:</strong> Av. Principal 123, Ciudad</p>
+        <p style="margin-bottom:0.8rem;"><strong>📱 WhatsApp Ventas:</strong> +51 929 696 181</p>
+        <p style="margin-bottom:0.8rem;"><strong>✉️ Correo:</strong> ventas@ferreteriawaly.com</p>
+        <p><strong>🕒 Horario:</strong> Lunes a Sábado de 7:30 a.m. a 6:30 p.m.</p>
+      </div>
+
+      <!-- Espacio para mapa de Google Maps -->
+      <div style="background:#d1d5db; height:220px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#374151; font-weight:600;">
+        [Aquí puedes pegar el iframe de Google Maps de tu local]
+      </div>
+    </div>
+
+    <div class="form-box">
+      <h2 style="margin-bottom:1rem;">Envíanos una Consulta</h2>
+      <form id="form-contacto">
+        <div class="form-group">
+          <label>Nombre Completo</label>
+          <input type="text" id="con-nombre" required placeholder="Tu nombre">
+        </div>
+        <div class="form-group">
+          <label>Teléfono / WhatsApp</label>
+          <input type="tel" id="con-tel" required placeholder="999 999 999">
+        </div>
+        <div class="form-group">
+          <label>Asunto</label>
+          <select id="con-asunto">
+            <option value="Consulta de stock">Consulta de stock / precios</option>
+            <option value="Despacho a domicilio">Despacho a domicilio</option>
+            <option value="Asesoría técnica">Asesoría técnica</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Mensaje</label>
+          <textarea id="con-mensaje" rows="4" required placeholder="¿En qué podemos ayudarte?"></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Enviar Mensaje por WhatsApp</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="main-footer">
+    <div class="footer-col">
+      <h4>Ferretería Waly</h4>
+      <p>Av. Principal 123, Ciudad.</p>
+      <p>WhatsApp: +51 929 696 181</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="catalogo.html">Catálogo Completo</a></li>
+        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="nosotros.html">Sobre Nosotros</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Métodos de Pago</h4>
+      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+    </div>
+  </footer>
+
+  <script src="js/catalogo.js"></script>
+  <script src="js/carrito.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.getElementById('form-contacto').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('con-nombre').value;
+      const tel = document.getElementById('con-tel').value;
+      const asunto = document.getElementById('con-asunto').value;
+      const mensaje = document.getElementById('con-mensaje').value;
+
+      const text = `Hola *Ferretería Waly*, soy *${nombre}* (${tel}).\n*Asunto:* ${asunto}\n\n${mensaje}`;
+      window.open(`https://wa.me/51929696181?text=${encodeURIComponent(text)}`, '_blank');
+    });
+  </script>
+</body>
+</html>

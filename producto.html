@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle de Producto | Ferretería Waly</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
+    <a href="https://wa.me/51920761779" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+  </div>
+
+  <header class="main-header">
+    <div class="logo"><a href="index.html">Ferretería <strong>Waly</strong></a></div>
+    <form class="search-bar" action="catalogo.html" method="GET">
+      <input type="text" name="q" placeholder="Buscar productos...">
+      <button type="submit">Buscar</button>
+    </form>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main style="padding: 3rem 5%;">
+    <a href="catalogo.html" style="color: var(--primary-dark); font-weight: 600;">← Volver al catálogo</a>
+    
+    <div id="detalle-producto" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem; background:var(--white); padding:2rem; border-radius:8px; margin-top:1.5rem; border:1px solid var(--border);">
+      <!-- Se llena con JS -->
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-col">
+      <h4>Ferretería Waly</h4>
+      <p>Av. Principal 123, Ciudad.</p>
+      <p>WhatsApp: +51 920 761 779</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="catalogo.html">Catálogo Completo</a></li>
+        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="nosotros.html">Sobre Nosotros</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Métodos de Pago</h4>
+      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+    </div>
+  </footer>
+
+  <script src="js/catalogo.js"></script>
+  <script src="js/carrito.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id')) || 1;
+    const producto = PRODUCTOS.find(p => p.id === id) || PRODUCTOS[0];
+    const contenedor = document.getElementById('detalle-producto');
+
+    document.title = `${producto.nombre} | Ferretería Waly`;
+
+    contenedor.innerHTML = `
+      <div>
+        <img src="${producto.imagen}" alt="${producto.nombre}" style="width:100%; max-height:400px; object-fit:contain; border-radius:6px; border:1px solid var(--border);">
+      </div>
+      <div>
+        <span style="text-transform:uppercase; font-weight:700; color:#6b7280; font-size:0.85rem;">Marca: ${producto.marca}</span>
+        <h1 style="font-size:1.8rem; color:var(--darker); margin:0.5rem 0;">${producto.nombre}</h1>
+        <p style="font-size:1.75rem; font-weight:700; color:var(--primary-dark); margin:1rem 0;">S/ ${producto.precio.toFixed(2)}</p>
+        <p style="margin-bottom:1.5rem;">${producto.descripcion}</p>
+        
+        <h3 style="margin-bottom:0.6rem; font-size:1.1rem;">Especificaciones Técnicas:</h3>
+        <ul style="list-style:disc; padding-left:1.5rem; margin-bottom:2rem;">
+          ${producto.specs.map(s => `<li>${s}</li>`).join('')}
+        </ul>
+
+        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="agregarAlCarrito(${producto.id})">Agregar a Cotización</button>
+          <a href="docs/fichas-tecnicas/ficha-${producto.id}.pdf" target="_blank" class="btn-secondary" style="border-color:var(--dark); color:var(--dark);">Ficha Técnica (PDF)</a>
+        </div>
+      </div>
+    `;
+  </script>
+</body>
+</html>

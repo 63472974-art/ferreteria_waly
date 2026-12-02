@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo | Ferretería Waly</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
+    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 969 181</a>
+  </div>
+
+  <header class="main-header">
+    <div class="logo"><a href="index.html">Ferretería <strong>Waly</strong></a></div>
+    <form class="search-bar" action="catalogo.html" method="GET">
+      <input type="text" name="q" id="input-busqueda" placeholder="Buscar productos...">
+      <button type="submit">Buscar</button>
+    </form>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="catalogo-layout">
+    <aside class="filtros">
+      <h3>Categorías</h3>
+      <label><input type="radio" name="filtro-cat" value="todas" checked> Todas</label>
+      <label><input type="radio" name="filtro-cat" value="electricas"> Herramientas Eléctricas</label>
+      <label><input type="radio" name="filtro-cat" value="manuales"> Herramientas Manuales</label>
+      <label><input type="radio" name="filtro-cat" value="plomeria"> Gasfitería y Plomería</label>
+      <label><input type="radio" name="filtro-cat" value="electricidad"> Material Eléctrico</label>
+      <label><input type="radio" name="filtro-cat" value="pinturas"> Pinturas y Acabados</label>
+      <label><input type="radio" name="filtro-cat" value="seguridad"> Seguridad Industrial</label>
+    </aside>
+
+    <div>
+      <h2 id="titulo-catalogo" style="margin-bottom:1.5rem;">Catálogo de Productos</h2>
+      <div class="grid-productos" id="contenedor-productos"></div>
+    </div>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-col">
+      <h4>Ferretería Waly</h4>
+      <p>Av. Principal 123, Ciudad.</p>
+      <p>WhatsApp: +51 929 696 181</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="catalogo.html">Catálogo Completo</a></li>
+        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="nosotros.html">Sobre Nosotros</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Métodos de Pago</h4>
+      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+    </div>
+  </footer>
+
+  <script src="js/catalogo.js"></script>
+  <script src="js/carrito.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const catParam = params.get('cat') || 'todas';
+    const queryParam = (params.get('q') || '').toLowerCase();
+
+    document.getElementById('input-busqueda').value = queryParam;
+
+    function mostrarProductos(categoria = 'todas', busqueda = '') {
+      const contenedor = document.getElementById('contenedor-productos');
+      const filtrados = PRODUCTOS.filter(p => {
+        const coincideCat = categoria === 'todas' || p.categoria === categoria;
+        const coincideTexto = p.nombre.toLowerCase().includes(busqueda) || p.marca.toLowerCase().includes(busqueda);
+        return coincideCat && coincideTexto;
+      });
+
+      if (filtrados.length === 0) {
+        contenedor.innerHTML = '<p>No se encontraron productos con esos filtros.</p>';
+        return;
+      }
+
+      contenedor.innerHTML = filtrados.map(p => `
+        <article class="producto-card">
+          <a href="producto.html?id=${p.id}">
+            <img src="${p.imagen}" alt="${p.nombre}">
+            <span class="marca">${p.marca}</span>
+            <h3>${p.nombre}</h3>
+          </a>
+          <p class="precio">S/ ${p.precio.toFixed(2)}</p>
+          <button class="btn-agregar" onclick="agregarAlCarrito(${p.id})">Agregar a cotización</button>
+        </article>
+      `).join('');
+    }
+
+    // Marcar radio correspondiente
+    const radioInicial = document.querySelector(`input[name="filtro-cat"][value="${catParam}"]`);
+    if (radioInicial) radioInicial.checked = true;
+
+    mostrarProductos(catParam, queryParam);
+
+    document.querySelectorAll('input[name="filtro-cat"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        mostrarProductos(e.target.value, document.getElementById('input-busqueda').value.toLowerCase());
+      });
+    });
+  </script>
+</body>
+</html>

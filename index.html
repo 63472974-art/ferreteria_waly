@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferretería Waly | Herramientas y Materiales</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
+    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+  </div>
+
+  <header class="main-header">
+    <div class="logo">
+      <a href="index.html">Ferretería <strong>Waly</strong></a>
+    </div>
+
+    <form class="search-bar" action="catalogo.html" method="GET">
+      <input type="text" name="q" placeholder="Buscar taladros, cemento, tuberías, marcas...">
+      <button type="submit">Buscar</button>
+    </form>
+
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Todo para tu obra, taller y hogar</h1>
+      <p>Envíos rápidos a domicilio y precios especiales para contratistas.</p>
+      <a href="catalogo.html" class="btn-primary">Ver Catálogo</a>
+      <a href="empresas.html" class="btn-secondary">Cotizar por Mayor</a>
+    </div>
+  </section>
+
+  <section class="categorias">
+    <h2>Compra por Categoría</h2>
+    <div class="grid-categorias">
+      <a href="catalogo.html?cat=electricas" class="card-cat">Herramientas Eléctricas</a>
+      <a href="catalogo.html?cat=manuales" class="card-cat">Herramientas Manuales</a>
+      <a href="catalogo.html?cat=plomeria" class="card-cat">Gasfitería y Plomería</a>
+      <a href="catalogo.html?cat=electricidad" class="card-cat">Material Eléctrico</a>
+      <a href="catalogo.html?cat=pinturas" class="card-cat">Pinturas y Acabados</a>
+      <a href="catalogo.html?cat=seguridad" class="card-cat">Seguridad Industrial</a>
+    </div>
+  </section>
+
+  <section class="destacados">
+    <h2>Ofertas y Destacados</h2>
+    <div class="grid-productos">
+      <article class="producto-card">
+        <a href="producto.html?id=1">
+          <img src="img/productos/taladro.jpg" alt="Taladro Percutor">
+          <span class="marca">Bosch</span>
+          <h3>Taladro Percutor 1/2" 650W</h3>
+        </a>
+        <p class="precio">S/ 289.00</p>
+        <button class="btn-agregar" onclick="agregarAlCarrito(1)">Agregar a cotización</button>
+      </article>
+
+      <article class="producto-card">
+        <a href="producto.html?id=2">
+          <img src="img/productos/caja-herramientas.jpg" alt="Juego de llaves">
+          <span class="marca">Truper</span>
+          <h3>Juego de Herramientas 85 Piezas</h3>
+        </a>
+        <p class="precio">S/ 195.00</p>
+        <button class="btn-agregar" onclick="agregarAlCarrito(2)">Agregar a cotización</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="servicios">
+    <div class="servicio-item">
+      <h3>Despacho a Obra</h3>
+      <p>Entrega programada directamente en tu construcción.</p>
+    </div>
+    <div class="servicio-item">
+      <h3>Asesoría Técnica</h3>
+      <p>Te ayudamos a calcular materiales y elegir la herramienta exacta.</p>
+    </div>
+    <div class="servicio-item">
+      <h3>Duplicado de Llaves</h3>
+      <p>Servicio al instante en nuestro local principal.</p>
+    </div>
+  </section>
+
+  <footer class="main-footer">
+    <div class="footer-col">
+      <h4>Ferretería Waly</h4>
+      <p>Av. Principal 123, Ciudad.</p>
+      <p>WhatsApp: +51 929 696 181</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="catalogo.html">Catálogo Completo</a></li>
+        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="nosotros.html">Sobre Nosotros</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Métodos de Pago</h4>
+      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+    </div>
+  </footer>
+
+  <script src="js/catalogo.js"></script>
+  <script src="js/carrito.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

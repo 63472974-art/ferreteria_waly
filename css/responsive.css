@@ -1,0 +1,28 @@
+@media (max-width: 900px) {
+  .main-header {
+    flex-wrap: wrap;
+  }
+  .search-bar {
+    order: 3;
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+  .catalogo-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .top-bar {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.3rem;
+  }
+  .main-nav ul {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+  .hero h1 { font-size: 1.8rem; }
+  .btn-secondary { margin-left: 0; margin-top: 0.5rem; }
+}

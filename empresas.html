@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ventas a Empresas y Contratistas | Ferretería Waly</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
+    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+  </div>
+
+  <header class="main-header">
+    <div class="logo"><a href="index.html">Ferretería <strong>Waly</strong></a></div>
+    <form class="search-bar" action="catalogo.html" method="GET">
+      <input type="text" name="q" placeholder="Buscar productos...">
+      <button type="submit">Buscar</button>
+    </form>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero" style="padding: 3.5rem 5%;">
+    <h1>Atención Especializada a Empresas y Obras</h1>
+    <p>Precios por volumen, facturación electrónica inmediata y despacho programado.</p>
+  </section>
+
+  <section style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem; align-items:start;">
+    <div>
+      <h2>Beneficios Corporativos</h2>
+      <div class="servicio-item" style="margin-bottom:1rem;">
+        <h3>Precios Mayoristas</h3>
+        <p>Descuentos escalonados en cemento, fierro, tuberías PVC, cables y herramientas eléctricas.</p>
+      </div>
+      <div class="servicio-item" style="margin-bottom:1rem;">
+        <h3>Crédito y Facturación</h3>
+        <p>Emitimos Factura Electrónica al instante y evaluamos líneas de crédito para clientes frecuentes.</p>
+      </div>
+      <div class="servicio-item">
+        <h3>Logística Directa</h3>
+        <p>Descarga de materiales directamente en el almacén de tu obra.</p>
+      </div>
+    </div>
+
+    <div class="form-box">
+      <h2 style="margin-bottom:1rem;">Solicitar Cotización por Mayor</h2>
+      <form id="form-empresas">
+        <div class="form-group">
+          <label>Razón Social / Empresa</label>
+          <input type="text" id="emp-nombre" required placeholder="Ej. Constructora Los Andes S.A.C.">
+        </div>
+        <div class="form-group">
+          <label>RUC</label>
+          <input type="text" id="emp-ruc" required maxlength="11" placeholder="20XXXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>Persona de Contacto y Teléfono</label>
+          <input type="text" id="emp-contacto" required placeholder="Ing. Carlos Pérez - 999 888 777">
+        </div>
+        <div class="form-group">
+          <label>Lista de Materiales Requeridos</label>
+          <textarea id="emp-lista" rows="5" required placeholder="Ej. 50 bolsas de cemento, 20 tubos PVC 1/2, 3 taladros percutores..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Enviar Solicitud por WhatsApp</button>
+      </form>
+    </div>
+  </section>
+
+  <footer class="main-footer">
+    <div class="footer-col">
+      <h4>Ferretería Waly</h4>
+      <p>Av. Principal 123, Ciudad.</p>
+      <p>WhatsApp: +51 929 696 181</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="catalogo.html">Catálogo Completo</a></li>
+        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="nosotros.html">Sobre Nosotros</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Métodos de Pago</h4>
+      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+    </div>
+  </footer>
+
+  <script src="js/catalogo.js"></script>
+  <script src="js/carrito.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.getElementById('form-empresas').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const empresa = document.getElementById('emp-nombre').value;
+      const ruc = document.getElementById('emp-ruc').value;
+      const contacto = document.getElementById('emp-contacto').value;
+      const lista = document.getElementById('emp-lista').value;
+
+      const msg = `*COTIZACIÓN CORPORATIVA - FERRETERÍA WALY*\n\n` +
+                  `*Empresa:* ${empresa}\n` +
+                  `*RUC:* ${ruc}\n` +
+                  `*Contacto:* ${contacto}\n\n` +
+                  `*Requerimiento:*\n${lista}`;
+
+      window.open(`https://wa.me/51929696181?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+  </script>
+</body>
+</html>
