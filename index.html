@@ -16,7 +16,10 @@
 
   <header class="main-header">
     <div class="logo">
-      <a href="index.html">Ferretería <strong>Waly</strong></a>
+      <a href="index.html">
+        <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span>Ferretería <strong>Waly</strong></span>
+      </a>
     </div>
 
     <form class="search-bar" action="catalogo.html" method="GET">
@@ -47,38 +50,36 @@
   <section class="categorias">
     <h2>Compra por Categoría</h2>
     <div class="grid-categorias">
-      <a href="catalogo.html?cat=electricas" class="card-cat">Herramientas Eléctricas</a>
-      <a href="catalogo.html?cat=manuales" class="card-cat">Herramientas Manuales</a>
-      <a href="catalogo.html?cat=plomeria" class="card-cat">Gasfitería y Plomería</a>
-      <a href="catalogo.html?cat=electricidad" class="card-cat">Material Eléctrico</a>
-      <a href="catalogo.html?cat=pinturas" class="card-cat">Pinturas y Acabados</a>
-      <a href="catalogo.html?cat=seguridad" class="card-cat">Seguridad Industrial</a>
+      <a href="catalogo.html?cat=electricas" class="card-cat">
+        <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=200&q=80" alt="Eléctricas">
+        <span>Herramientas Eléctricas</span>
+      </a>
+      <a href="catalogo.html?cat=manuales" class="card-cat">
+        <img src="https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=200&q=80" alt="Manuales">
+        <span>Herramientas Manuales</span>
+      </a>
+      <a href="catalogo.html?cat=plomeria" class="card-cat">
+        <img src="https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=200&q=80" alt="Plomería">
+        <span>Gasfitería y Plomería</span>
+      </a>
+      <a href="catalogo.html?cat=electricidad" class="card-cat">
+        <img src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=200&q=80" alt="Electricidad">
+        <span>Material Eléctrico</span>
+      </a>
+      <a href="catalogo.html?cat=pinturas" class="card-cat">
+        <img src="https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=200&q=80" alt="Pinturas">
+        <span>Pinturas y Acabados</span>
+      </a>
+      <a href="catalogo.html?cat=seguridad" class="card-cat">
+        <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=200&q=80" alt="Seguridad">
+        <span>Seguridad Industrial</span>
+      </a>
     </div>
   </section>
 
   <section class="destacados">
     <h2>Ofertas y Destacados</h2>
-    <div class="grid-productos">
-      <article class="producto-card">
-        <a href="producto.html?id=1">
-          <img src="img/productos/taladro.jpg" alt="Taladro Percutor">
-          <span class="marca">Bosch</span>
-          <h3>Taladro Percutor 1/2" 650W</h3>
-        </a>
-        <p class="precio">S/ 289.00</p>
-        <button class="btn-agregar" onclick="agregarAlCarrito(1)">Agregar a cotización</button>
-      </article>
-
-      <article class="producto-card">
-        <a href="producto.html?id=2">
-          <img src="img/productos/caja-herramientas.jpg" alt="Juego de llaves">
-          <span class="marca">Truper</span>
-          <h3>Juego de Herramientas 85 Piezas</h3>
-        </a>
-        <p class="precio">S/ 195.00</p>
-        <button class="btn-agregar" onclick="agregarAlCarrito(2)">Agregar a cotización</button>
-      </article>
-    </div>
+    <div class="grid-productos" id="grid-destacados"></div>
   </section>
 
   <section class="servicios">
@@ -93,6 +94,18 @@
     <div class="servicio-item">
       <h3>Duplicado de Llaves</h3>
       <p>Servicio al instante en nuestro local principal.</p>
+    </div>
+  </section>
+
+  <section style="background: var(--white); text-align: center; border-top: 1px solid var(--border);">
+    <h2 style="border-left: none; padding-left: 0;">Trabajamos con las Mejores Marcas</h2>
+    <div class="marcas-grid">
+      <span class="marca-badge">BOSCH</span>
+      <span class="marca-badge">TRUPER</span>
+      <span class="marca-badge">PAVCO</span>
+      <span class="marca-badge">INDECO</span>
+      <span class="marca-badge">3M</span>
+      <span class="marca-badge">VENCEDOR</span>
     </div>
   </section>
 
@@ -119,5 +132,19 @@
   <script src="js/catalogo.js"></script>
   <script src="js/carrito.js"></script>
   <script src="js/main.js"></script>
+  <script>
+    const contDestacados = document.getElementById('grid-destacados');
+    contDestacados.innerHTML = PRODUCTOS.filter(p => p.destacado).map(p => `
+      <article class="producto-card">
+        <a href="producto.html?id=${p.id}">
+          <img src="${p.imagen}" alt="${p.nombre}" data-marca="${p.marca}" onerror="imgFallback(this, this.dataset.marca)">
+          <span class="marca">${p.marca}</span>
+          <h3>${p.nombre}</h3>
+        </a>
+        <p class="precio">S/ ${p.precio.toFixed(2)}</p>
+        <button class="btn-agregar" onclick="agregarAlCarrito(${p.id})">Agregar a cotización</button>
+      </article>
+    `).join('');
+  </script>
 </body>
 </html>

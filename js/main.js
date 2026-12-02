@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Inyectar modal del carrito en todas las páginas
   const modalHTML = `
     <div class="modal-overlay" id="modal-carrito">
       <div class="modal-carrito">

@@ -17,7 +17,18 @@ function agregarAlCarrito(idProducto) {
     carrito.push({ ...prod, cantidad: 1 });
   }
   guardarCarrito();
-  alert(`"${prod.nombre}" se agregó a tu lista de cotización.`);
+  document.getElementById('modal-carrito')?.classList.add('active');
+}
+
+function cambiarCantidad(idProducto, delta) {
+  const item = carrito.find(i => i.id === idProducto);
+  if (!item) return;
+  item.cantidad += delta;
+  if (item.cantidad <= 0) {
+    eliminarDelCarrito(idProducto);
+  } else {
+    guardarCarrito();
+  }
 }
 
 function eliminarDelCarrito(idProducto) {
@@ -38,7 +49,7 @@ function renderizarCarrito() {
   if (!contenedor || !totalEl) return;
 
   if (carrito.length === 0) {
-    contenedor.innerHTML = '<p>Tu lista de cotización está vacía.</p>';
+    contenedor.innerHTML = '<p style="color:#6b7280; text-align:center; margin-top:2rem;">Tu lista de cotización está vacía.</p>';
     totalEl.textContent = 'S/ 0.00';
     return;
   }
@@ -49,13 +60,18 @@ function renderizarCarrito() {
     total += subtotal;
     return `
       <div class="carrito-item">
-        <div>
+        <div style="max-width:60%;">
           <strong>${item.nombre}</strong><br>
-          <small>${item.cantidad} x S/ ${item.precio.toFixed(2)}</small>
+          <small style="color:#6b7280;">S/ ${item.precio.toFixed(2)} c/u</small>
+          <div style="margin-top:4px; display:flex; align-items:center; gap:6px;">
+            <button onclick="cambiarCantidad(${item.id}, -1)" style="width:24px; height:24px; cursor:pointer;">-</button>
+            <span>${item.cantidad}</span>
+            <button onclick="cambiarCantidad(${item.id}, 1)" style="width:24px; height:24px; cursor:pointer;">+</button>
+          </div>
         </div>
-        <div>
-          <span>S/ ${subtotal.toFixed(2)}</span>
-          <button onclick="eliminarDelCarrito(${item.id})" style="margin-left:8px; color:red; border:none; background:none; cursor:pointer; font-weight:bold;">X</button>
+        <div style="text-align:right;">
+          <strong>S/ ${subtotal.toFixed(2)}</strong><br>
+          <button onclick="eliminarDelCarrito(${item.id})" style="margin-top:4px; color:#dc2626; border:none; background:none; cursor:pointer; font-size:0.8rem;">Quitar</button>
         </div>
       </div>
     `;

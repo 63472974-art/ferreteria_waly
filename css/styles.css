@@ -1,7 +1,7 @@
 :root {
-  --primary: #f59e0b;      /* Amarillo/Ámbar industrial */
+  --primary: #f59e0b;
   --primary-dark: #d97706;
-  --dark: #1f2937;         /* Gris carbón */
+  --dark: #1f2937;
   --darker: #111827;
   --light: #f3f4f6;
   --white: #ffffff;
@@ -41,7 +41,7 @@ ul { list-style: none; }
 .main-header {
   background-color: var(--dark);
   color: var(--white);
-  padding: 1rem 5%;
+  padding: 0.9rem 5%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -53,10 +53,18 @@ ul { list-style: none; }
 }
 
 .logo a {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.65rem;
+}
+.logo img {
+  height: 40px;
+  width: 40px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--white);
+  padding: 3px;
 }
 .logo strong { color: var(--primary); }
 
@@ -116,8 +124,8 @@ ul { list-style: none; }
 
 /* Hero */
 .hero {
-  background: linear-gradient(rgba(17, 24, 39, 0.78), rgba(17, 24, 39, 0.78)), 
-              url('../img/banners/hero-bg.jpg') center/cover no-repeat, var(--dark);
+  background: linear-gradient(rgba(17, 24, 39, 0.8), rgba(17, 24, 39, 0.85)), 
+              url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
   color: var(--white);
   padding: 5rem 5%;
   text-align: center;
@@ -125,7 +133,7 @@ ul { list-style: none; }
 .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; }
 .hero p { font-size: 1.15rem; margin-bottom: 2rem; color: #e5e7eb; }
 
-/* Secciones Generales */
+/* Secciones */
 section { padding: 3.5rem 5%; }
 section h2 {
   font-size: 1.8rem;
@@ -139,11 +147,11 @@ section h2 {
 .grid-categorias {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1rem;
+  gap: 1.2rem;
 }
 .card-cat {
   background: var(--white);
-  padding: 1.5rem 1rem;
+  padding: 1.2rem 1rem;
   text-align: center;
   border-radius: 8px;
   font-weight: 600;
@@ -151,6 +159,17 @@ section h2 {
   border: 1px solid var(--border);
   box-shadow: 0 2px 4px rgba(0,0,0,0.04);
   transition: transform 0.2s, border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+.card-cat img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
 }
 .card-cat:hover {
   transform: translateY(-4px);
@@ -176,10 +195,10 @@ section h2 {
 .producto-card:hover { box-shadow: 0 6px 15px rgba(0,0,0,0.08); }
 .producto-card img {
   width: 100%;
-  height: 180px;
+  height: 195px;
   object-fit: cover;
   border-radius: 4px;
-  background: #e5e7eb;
+  background: #f3f4f6;
   margin-bottom: 0.8rem;
 }
 .producto-card .marca {
@@ -208,6 +227,26 @@ section h2 {
   border-top: 4px solid var(--primary);
 }
 .servicio-item h3 { margin-bottom: 0.5rem; color: var(--darker); }
+
+/* Marcas */
+.marcas-grid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+.marca-badge {
+  background: var(--light);
+  border: 1px solid var(--border);
+  padding: 0.8rem 1.8rem;
+  border-radius: 6px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--dark);
+  font-size: 1.1rem;
+}
 
 /* Layout Catálogo y Formularios */
 .catalogo-layout {
@@ -242,7 +281,7 @@ section h2 {
   border-radius: 4px;
 }
 
-/* Modal Carrito / Cotizador */
+/* Modal Carrito */
 .modal-overlay {
   display: none;
   position: fixed;

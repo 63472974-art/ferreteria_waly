@@ -11,11 +11,16 @@
 
   <div class="top-bar">
     <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
-    <a href="https://wa.me/51920761779" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
   </div>
 
   <header class="main-header">
-    <div class="logo"><a href="index.html">Ferretería <strong>Waly</strong></a></div>
+    <div class="logo">
+      <a href="index.html">
+        <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span>Ferretería <strong>Waly</strong></span>
+      </a>
+    </div>
     <form class="search-bar" action="catalogo.html" method="GET">
       <input type="text" name="q" placeholder="Buscar productos...">
       <button type="submit">Buscar</button>
@@ -34,16 +39,14 @@
   <main style="padding: 3rem 5%;">
     <a href="catalogo.html" style="color: var(--primary-dark); font-weight: 600;">← Volver al catálogo</a>
     
-    <div id="detalle-producto" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem; background:var(--white); padding:2rem; border-radius:8px; margin-top:1.5rem; border:1px solid var(--border);">
-      <!-- Se llena con JS -->
-    </div>
+    <div id="detalle-producto" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem; background:var(--white); padding:2rem; border-radius:8px; margin-top:1.5rem; border:1px solid var(--border);"></div>
   </main>
 
   <footer class="main-footer">
     <div class="footer-col">
       <h4>Ferretería Waly</h4>
       <p>Av. Principal 123, Ciudad.</p>
-      <p>WhatsApp: +51 920 761 779</p>
+      <p>WhatsApp: +51 929 696 181</p>
     </div>
     <div class="footer-col">
       <h4>Enlaces Rápidos</h4>
@@ -72,7 +75,7 @@
 
     contenedor.innerHTML = `
       <div>
-        <img src="${producto.imagen}" alt="${producto.nombre}" style="width:100%; max-height:400px; object-fit:contain; border-radius:6px; border:1px solid var(--border);">
+        <img src="${producto.imagen}" alt="${producto.nombre}" data-marca="${producto.marca}" onerror="imgFallback(this, this.dataset.marca)" style="width:100%; max-height:400px; object-fit:cover; border-radius:6px; border:1px solid var(--border);">
       </div>
       <div>
         <span style="text-transform:uppercase; font-weight:700; color:#6b7280; font-size:0.85rem;">Marca: ${producto.marca}</span>
@@ -87,7 +90,7 @@
 
         <div style="display:flex; gap:1rem; flex-wrap:wrap;">
           <button class="btn-primary" onclick="agregarAlCarrito(${producto.id})">Agregar a Cotización</button>
-          <a href="docs/fichas-tecnicas/ficha-${producto.id}.pdf" target="_blank" class="btn-secondary" style="border-color:var(--dark); color:var(--dark);">Ficha Técnica (PDF)</a>
+          <a href="https://wa.me/51929696181?text=${encodeURIComponent('Hola Ferretería Waly, consulto por el producto: ' + producto.nombre)}" target="_blank" class="btn-secondary" style="border-color:var(--dark); color:var(--dark);">Consultar Stock</a>
         </div>
       </div>
     `;

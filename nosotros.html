@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sobre Nosotros | Ferretería Waly</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
+    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+  </div>
+
+  <header class="main-header">
+    <div class="logo">
+      <a href="index.html">
+        <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span>Ferretería <strong>Waly</strong></span>
+      </a>
+    </div>
+    <form class="search-bar" action="catalogo.html" method="GET">
+      <input type="text" name="q" placeholder="Buscar productos...">
+      <button type="submit">Buscar</button>
+    </form>
+    <nav class="main-nav">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section style="max-width: 1000px; margin: 0 auto;">
+    <h2>Sobre Ferretería Waly</h2>
+    <div style="background:var(--white); padding:2rem; border-radius:8px; border:1px solid var(--border); margin-bottom:2rem;">
+      <p style="margin-bottom:1rem; font-size:1.1rem;">
+        En <strong>Ferretería Waly</strong> nos dedicamos a proveer herramientas, materiales de construcción, gasfitería, electricidad y acabados de la más alta calidad para maestros de obra, contratistas, empresas y hogares.
+      </p>
+      <p>
+        Trabajamos directamente con marcas líderes del mercado como <strong>Bosch, Truper, Pavco, Indeco, 3M y Vencedor</strong>, garantizando productos originales, precios competitivos y una asesoría técnica honesta para que cada proyecto se realice de forma segura y eficiente.
+      </p>
+    </div>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem;">
+      <div class="servicio-item">
+        <h3>Misión</h3>
+        <p>Brindar soluciones integrales en ferretería y construcción con atención rápida, stock permanente y precios justos.</p>
+      </div>
+      <div class="servicio-item">
+        <h3>Visión</h3>
+        <p>Ser la ferretería referente de confianza para el sector construcción y el hogar en nuestra región.</p>
+      </div>
+      <div class="servicio-item">
+        <h3>Compromiso</h3>
+        <p>Garantía real en todas nuestras herramientas y puntualidad en cada despacho a obra.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="main-footer">
+    <div class="footer-col">
+      <h4>Ferretería Waly</h4>
+      <p>Av. Principal 123, Ciudad.</p>
+      <p>WhatsApp: +51 929 696 181</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="catalogo.html">Catálogo Completo</a></li>
+        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="nosotros.html">Sobre Nosotros</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Métodos de Pago</h4>
+      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+    </div>
+  </footer>
+
+  <script src="js/catalogo.js"></script>
+  <script src="js/carrito.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
