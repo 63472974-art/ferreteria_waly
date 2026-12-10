@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contacto | Ferretería Waly</title>
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 
@@ -17,44 +16,60 @@
   <header class="main-header">
     <div class="logo">
       <a href="index.html">
-        <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span class="logo-icon">W</span>
         <span>Ferretería <strong>Waly</strong></span>
       </a>
     </div>
+
     <form class="search-bar" action="catalogo.html" method="GET">
       <input type="text" name="q" placeholder="Buscar productos...">
       <button type="submit">Buscar</button>
     </form>
+
     <nav class="main-nav">
       <ul>
         <li><a href="index.html">Inicio</a></li>
         <li><a href="catalogo.html">Catálogo</a></li>
         <li><a href="empresas.html">Empresas</a></li>
-        <li><a href="contacto.html">Contacto</a></li>
-        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+        <li><a href="nosotros.html">Nosotros</a></li>
+        <li><a href="contacto.html" class="active">Contacto</a></li>
+        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
       </ul>
     </nav>
   </header>
 
-  <section style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem;">
+  <section style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:2.5rem; align-items:start;">
     <div>
-      <h2>Visítanos o Escríbenos</h2>
-      <p style="margin-bottom:1.5rem;">Estamos listos para asesorarte en tus proyectos de construcción, remodelación o mantenimiento.</p>
+      <div class="section-header" style="margin-bottom:1.2rem;">
+        <div>
+          <h2>Visítanos o Escríbenos</h2>
+          <p>Estamos listos para asesorarte en tus proyectos de construcción o remodelación</p>
+        </div>
+      </div>
       
-      <div style="background:var(--white); padding:1.5rem; border-radius:8px; border:1px solid var(--border); margin-bottom:1.5rem;">
-        <p style="margin-bottom:0.8rem;"><strong>📍 Dirección:</strong> Av. Principal 123, Ciudad</p>
-        <p style="margin-bottom:0.8rem;"><strong>📱 WhatsApp Ventas:</strong> +51 929 696 181</p>
-        <p style="margin-bottom:0.8rem;"><strong>✉️ Correo:</strong> ventas@ferreteriawaly.com</p>
-        <p><strong>🕒 Horario:</strong> Lunes a Sábado de 7:30 a.m. a 6:30 p.m.</p>
+      <div class="form-box" style="margin-bottom:1.5rem;">
+        <p style="margin-bottom:0.9rem;"><strong>Dirección:</strong> Av. Principal 123, Ciudad</p>
+        <p style="margin-bottom:0.9rem;"><strong>WhatsApp Ventas:</strong> <a href="https://wa.me/51929696181" target="_blank" style="color:var(--primary-dark); font-weight:700;">+51 929 696 181</a></p>
+        <p style="margin-bottom:0.9rem;"><strong>Correo Electrónico:</strong> ventas@ferreteriawaly.com</p>
+        <p><strong>Horario de Atención:</strong> Lunes a Sábado de 7:30 a.m. a 6:30 p.m.</p>
       </div>
 
-      <div style="background:#d1d5db; height:220px; border-radius:8px; display:flex; align-items:center; justify-content:center; color:#374151; font-weight:600;">
-        [Aquí puedes pegar el iframe de Google Maps de tu local]
+      <div class="form-box" style="padding:0.8rem;">
+        <iframe 
+          src="https://www.google.com/maps?q=Quillabamba,Peru&output=embed" 
+          width="100%" 
+          height="240" 
+          style="border:0; border-radius:8px;" 
+          allowfullscreen="" 
+          loading="lazy">
+        </iframe>
       </div>
     </div>
 
     <div class="form-box">
-      <h2 style="margin-bottom:1rem;">Envíanos una Consulta</h2>
+      <h2 style="margin-bottom:0.4rem;">Envíanos una Consulta</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Te respondemos al instante por WhatsApp con disponibilidad y precios.</p>
+
       <form id="form-contacto">
         <div class="form-group">
           <label>Nombre Completo</label>
@@ -67,8 +82,8 @@
         <div class="form-group">
           <label>Asunto</label>
           <select id="con-asunto">
-            <option value="Consulta de stock">Consulta de stock / precios</option>
-            <option value="Despacho a domicilio">Despacho a domicilio</option>
+            <option value="Consulta de stock y precios">Consulta de stock / precios</option>
+            <option value="Despacho a domicilio / obra">Despacho a domicilio / obra</option>
             <option value="Asesoría técnica">Asesoría técnica</option>
             <option value="Otro">Otro</option>
           </select>
@@ -77,7 +92,7 @@
           <label>Mensaje</label>
           <textarea id="con-mensaje" rows="4" required placeholder="¿En qué podemos ayudarte?"></textarea>
         </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Enviar Mensaje por WhatsApp</button>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Enviar Mensaje por WhatsApp</button>
       </form>
     </div>
   </section>
@@ -86,7 +101,7 @@
     <div class="footer-col">
       <h4>Ferretería Waly</h4>
       <p>Av. Principal 123, Ciudad.</p>
-      <p>WhatsApp: +51 929 696 181</p>
+      <p style="margin-top:0.5rem;">WhatsApp: +51 929 696 181</p>
     </div>
     <div class="footer-col">
       <h4>Enlaces Rápidos</h4>
@@ -94,17 +109,17 @@
         <li><a href="catalogo.html">Catálogo Completo</a></li>
         <li><a href="empresas.html">Ventas Corporativas</a></li>
         <li><a href="nosotros.html">Sobre Nosotros</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h4>Métodos de Pago</h4>
-      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+      <p>Efectivo, Transferencias Bancarias, Yape, Plin y Tarjetas.</p>
     </div>
   </footer>
 
   <script src="js/catalogo.js"></script>
-  <script src="js/carrito.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
   <script>
     document.getElementById('form-contacto').addEventListener('submit', (e) => {
       e.preventDefault();

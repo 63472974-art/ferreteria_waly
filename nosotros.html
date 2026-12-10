@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sobre Nosotros | Ferretería Waly</title>
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 
@@ -17,48 +16,64 @@
   <header class="main-header">
     <div class="logo">
       <a href="index.html">
-        <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span class="logo-icon">W</span>
         <span>Ferretería <strong>Waly</strong></span>
       </a>
     </div>
+
     <form class="search-bar" action="catalogo.html" method="GET">
       <input type="text" name="q" placeholder="Buscar productos...">
       <button type="submit">Buscar</button>
     </form>
+
     <nav class="main-nav">
       <ul>
         <li><a href="index.html">Inicio</a></li>
         <li><a href="catalogo.html">Catálogo</a></li>
         <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="nosotros.html" class="active">Nosotros</a></li>
         <li><a href="contacto.html">Contacto</a></li>
-        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
       </ul>
     </nav>
   </header>
 
-  <section style="max-width: 1000px; margin: 0 auto;">
-    <h2>Sobre Ferretería Waly</h2>
-    <div style="background:var(--white); padding:2rem; border-radius:8px; border:1px solid var(--border); margin-bottom:2rem;">
-      <p style="margin-bottom:1rem; font-size:1.1rem;">
-        En <strong>Ferretería Waly</strong> nos dedicamos a proveer herramientas, materiales de construcción, gasfitería, electricidad y acabados de la más alta calidad para maestros de obra, contratistas, empresas y hogares.
-      </p>
-      <p>
-        Trabajamos directamente con marcas líderes del mercado como <strong>Bosch, Truper, Pavco, Indeco, 3M y Vencedor</strong>, garantizando productos originales, precios competitivos y una asesoría técnica honesta para que cada proyecto se realice de forma segura y eficiente.
-      </p>
+  <section style="max-width: 1100px; margin: 0 auto;">
+    <div class="section-header">
+      <div>
+        <h2>Sobre Ferretería Waly</h2>
+        <p>Compromiso, garantía y stock real para cada proyecto</p>
+      </div>
+    </div>
+
+    <div class="form-box" style="margin-bottom:2rem; display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:2rem; align-items:center;">
+      <div>
+        <span class="marca">NUESTRA HISTORIA</span>
+        <h3 style="font-size:1.5rem; margin:0.5rem 0 1rem;">Tu aliado estratégico en construcción y ferretería</h3>
+        <p style="margin-bottom:1rem; color:var(--text);">
+          En <strong>Ferretería Waly</strong> nos especializamos en proveer herramientas, materiales de construcción, gasfitería, electricidad, pinturas y seguridad industrial con más de <strong>2,970 productos en catálogo</strong> para maestros de obra, contratistas, empresas y hogares.
+        </p>
+        <p style="color:var(--text);">
+          Trabajamos directamente con marcas líderes del mercado como <strong>Truper, Pavco, DeWalt, Indeco, Kamasa, Rotoplas, Vencedor y Chema</strong>, garantizando productos originales, precios competitivos y asesoría técnica honesta.
+        </p>
+      </div>
+      <div>
+        <img src="https://images.unsplash.com/photo-1581783898377-1c85bf937427?auto=format&fit=crop&w=800&q=80" alt="Ferretería Waly" style="border-radius:10px; width:100%; height:280px; object-fit:cover;">
+      </div>
     </div>
 
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem;">
-      <div class="servicio-item">
-        <h3>Misión</h3>
-        <p>Brindar soluciones integrales en ferretería y construcción con atención rápida, stock permanente y precios justos.</p>
+      <div class="form-box" style="border-top: 4px solid var(--primary);">
+        <h3 style="margin-bottom:0.5rem;">Misión</h3>
+        <p style="color:var(--text-muted); font-size:0.95rem;">Brindar soluciones integrales en ferretería y construcción con atención rápida, stock permanente y precios justos.</p>
       </div>
-      <div class="servicio-item">
-        <h3>Visión</h3>
-        <p>Ser la ferretería referente de confianza para el sector construcción y el hogar en nuestra región.</p>
+      <div class="form-box" style="border-top: 4px solid var(--primary);">
+        <h3 style="margin-bottom:0.5rem;">Visión</h3>
+        <p style="color:var(--text-muted); font-size:0.95rem;">Ser la ferretería referente de confianza para el sector construcción y el hogar en nuestra región.</p>
       </div>
-      <div class="servicio-item">
-        <h3>Compromiso</h3>
-        <p>Garantía real en todas nuestras herramientas y puntualidad en cada despacho a obra.</p>
+      <div class="form-box" style="border-top: 4px solid var(--primary);">
+        <h3 style="margin-bottom:0.5rem;">Compromiso</h3>
+        <p style="color:var(--text-muted); font-size:0.95rem;">Garantía real en todas nuestras herramientas y puntualidad en cada despacho a obra o domicilio.</p>
       </div>
     </div>
   </section>
@@ -67,7 +82,7 @@
     <div class="footer-col">
       <h4>Ferretería Waly</h4>
       <p>Av. Principal 123, Ciudad.</p>
-      <p>WhatsApp: +51 929 696 181</p>
+      <p style="margin-top:0.5rem;">WhatsApp: +51 929 696 181</p>
     </div>
     <div class="footer-col">
       <h4>Enlaces Rápidos</h4>
@@ -75,16 +90,16 @@
         <li><a href="catalogo.html">Catálogo Completo</a></li>
         <li><a href="empresas.html">Ventas Corporativas</a></li>
         <li><a href="nosotros.html">Sobre Nosotros</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
       </ul>
     </div>
     <div class="footer-col">
       <h4>Métodos de Pago</h4>
-      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
+      <p>Efectivo, Transferencias Bancarias, Yape, Plin y Tarjetas.</p>
     </div>
   </footer>
 
   <script src="js/catalogo.js"></script>
-  <script src="js/carrito.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

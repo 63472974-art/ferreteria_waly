@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo | Ferretería Waly</title>
+  <title>Catálogo de Productos | Ferretería Waly</title>
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
 
@@ -17,21 +16,22 @@
   <header class="main-header">
     <div class="logo">
       <a href="index.html">
-        <img src="img/logo.png" alt="Logo" onerror="this.style.display='none'">
+        <span class="logo-icon">W</span>
         <span>Ferretería <strong>Waly</strong></span>
       </a>
     </div>
-    <form class="search-bar" action="catalogo.html" method="GET">
-      <input type="text" name="q" id="input-busqueda" placeholder="Buscar productos...">
+    <form class="search-bar" onsubmit="event.preventDefault(); paginaActual=1; renderizarCatalogo();">
+      <input type="text" id="input-busqueda" placeholder="Filtrar por nombre, código o marca...">
       <button type="submit">Buscar</button>
     </form>
     <nav class="main-nav">
       <ul>
         <li><a href="index.html">Inicio</a></li>
-        <li><a href="catalogo.html">Catálogo</a></li>
+        <li><a href="catalogo.html" class="active">Catálogo</a></li>
         <li><a href="empresas.html">Empresas</a></li>
+        <li><a href="nosotros.html">Nosotros</a></li>
         <li><a href="contacto.html">Contacto</a></li>
-        <li><a href="#carrito" class="btn-carrito">Cotizar (0)</a></li>
+        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
       </ul>
     </nav>
   </header>
@@ -39,87 +39,145 @@
   <main class="catalogo-layout">
     <aside class="filtros">
       <h3>Categorías</h3>
-      <label><input type="radio" name="filtro-cat" value="todas" checked> Todas</label>
+      <label><input type="radio" name="filtro-cat" value="todas" checked> Todas las categorías</label>
       <label><input type="radio" name="filtro-cat" value="electricas"> Herramientas Eléctricas</label>
       <label><input type="radio" name="filtro-cat" value="manuales"> Herramientas Manuales</label>
-      <label><input type="radio" name="filtro-cat" value="plomeria"> Gasfitería y Plomería</label>
+      <label><input type="radio" name="filtro-cat" value="plomeria"> Gasfitería y Tubos</label>
       <label><input type="radio" name="filtro-cat" value="electricidad"> Material Eléctrico</label>
       <label><input type="radio" name="filtro-cat" value="pinturas"> Pinturas y Acabados</label>
+      <label><input type="radio" name="filtro-cat" value="construccion"> Construcción y Acero</label>
       <label><input type="radio" name="filtro-cat" value="seguridad"> Seguridad Industrial</label>
+      <label><input type="radio" name="filtro-cat" value="cerrajeria"> Cerrajería y Fijaciones</label>
+
+      <h3 style="margin-top:1.5rem;">Ordenar por</h3>
+      <select id="orden-select" class="filtro-select">
+        <option value="relevancia">Destacados primero</option>
+        <option value="precio-asc">Precio: menor a mayor</option>
+        <option value="precio-desc">Precio: mayor a menor</option>
+        <option value="nombre">Nombre (A - Z)</option>
+      </select>
     </aside>
 
     <div>
-      <h2 id="titulo-catalogo" style="margin-bottom:1.5rem;">Catálogo de Productos</h2>
+      <div class="catalogo-toolbar">
+        <div>
+          <h2 style="font-size:1.35rem;">Catálogo Ferretero</h2>
+          <small id="contador-resultados" style="color:var(--text-muted);">Cargando productos...</small>
+        </div>
+      </div>
+
       <div class="grid-productos" id="contenedor-productos"></div>
+      <div class="paginacion" id="paginacion"></div>
     </div>
   </main>
 
   <footer class="main-footer">
     <div class="footer-col">
       <h4>Ferretería Waly</h4>
-      <p>Av. Principal 123, Ciudad.</p>
       <p>WhatsApp: +51 929 696 181</p>
     </div>
     <div class="footer-col">
-      <h4>Enlaces Rápidos</h4>
+      <h4>Enlaces</h4>
       <ul>
-        <li><a href="catalogo.html">Catálogo Completo</a></li>
+        <li><a href="index.html">Inicio</a></li>
         <li><a href="empresas.html">Ventas Corporativas</a></li>
-        <li><a href="nosotros.html">Sobre Nosotros</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
       </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Métodos de Pago</h4>
-      <p>Efectivo, Transferencias, Yape/Plin y Tarjetas.</p>
     </div>
   </footer>
 
   <script src="js/catalogo.js"></script>
-  <script src="js/carrito.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/app.js"></script>
   <script>
+    const POR_PAGINA = 24;
+    let paginaActual = 1;
+
     const params = new URLSearchParams(window.location.search);
     const catParam = params.get('cat') || 'todas';
-    const queryParam = (params.get('q') || '').toLowerCase();
+    const queryParam = params.get('q') || '';
 
     document.getElementById('input-busqueda').value = queryParam;
-
-    function mostrarProductos(categoria = 'todas', busqueda = '') {
-      const contenedor = document.getElementById('contenedor-productos');
-      const filtrados = PRODUCTOS.filter(p => {
-        const coincideCat = categoria === 'todas' || p.categoria === categoria;
-        const coincideTexto = p.nombre.toLowerCase().includes(busqueda) || p.marca.toLowerCase().includes(busqueda);
-        return coincideCat && coincideTexto;
-      });
-
-      if (filtrados.length === 0) {
-        contenedor.innerHTML = '<p>No se encontraron productos con esos filtros.</p>';
-        return;
-      }
-
-      contenedor.innerHTML = filtrados.map(p => `
-        <article class="producto-card">
-          <a href="producto.html?id=${p.id}">
-            <img src="${p.imagen}" alt="${p.nombre}" data-marca="${p.marca}" onerror="imgFallback(this, this.dataset.marca)">
-            <span class="marca">${p.marca}</span>
-            <h3>${p.nombre}</h3>
-          </a>
-          <p class="precio">S/ ${p.precio.toFixed(2)}</p>
-          <button class="btn-agregar" onclick="agregarAlCarrito(${p.id})">Agregar a cotización</button>
-        </article>
-      `).join('');
-    }
-
     const radioInicial = document.querySelector(`input[name="filtro-cat"][value="${catParam}"]`);
     if (radioInicial) radioInicial.checked = true;
 
-    mostrarProductos(catParam, queryParam);
+    function renderizarCatalogo() {
+      const cat = document.querySelector('input[name="filtro-cat"]:checked').value;
+      const q = document.getElementById('input-busqueda').value.toLowerCase().trim();
+      const orden = document.getElementById('orden-select').value;
 
-    document.querySelectorAll('input[name="filtro-cat"]').forEach(radio => {
-      radio.addEventListener('change', (e) => {
-        mostrarProductos(e.target.value, document.getElementById('input-busqueda').value.toLowerCase());
+      let filtrados = PRODUCTOS.filter(p => {
+        const okCat = cat === 'todas' || p.cat === cat;
+        const okText = !q || p.nombre.toLowerCase().includes(q) || p.marca.toLowerCase().includes(q) || p.codigo.includes(q);
+        return okCat && okText;
       });
-    });
+
+      if (orden === 'precio-asc') filtrados.sort((a, b) => a.precio - b.precio);
+      if (orden === 'precio-desc') filtrados.sort((a, b) => b.precio - a.precio);
+      if (orden === 'nombre') filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+      document.getElementById('contador-resultados').textContent = `Mostrando ${filtrados.length} productos encontrados`;
+
+      const totalPaginas = Math.ceil(filtrados.length / POR_PAGINA) || 1;
+      if (paginaActual > totalPaginas) paginaActual = 1;
+      const inicio = (paginaActual - 1) * POR_PAGINA;
+      const visibles = filtrados.slice(inicio, inicio + POR_PAGINA);
+
+      const cont = document.getElementById('contenedor-productos');
+      if (visibles.length === 0) {
+        cont.innerHTML = '<div class="form-box" style="grid-column:1/-1; text-align:center;"><h3>No encontramos productos con esa búsqueda</h3><p>Intenta con otra palabra clave o cambia de categoría.</p></div>';
+        document.getElementById('paginacion').innerHTML = '';
+        return;
+      }
+
+      cont.innerHTML = visibles.map(p => `
+        <article class="producto-card">
+          <a href="producto.html?id=${p.id}" class="prod-img-wrap">
+            <span class="badge-cat">${NOMBRES_CATEGORIA[p.cat] || 'Ferretería'}</span>
+            <img src="${obtenerImagenProducto(p)}" alt="${p.nombre}" loading="lazy">
+          </a>
+          <div class="prod-body">
+            <span class="marca">${p.marca}</span>
+            <a href="producto.html?id=${p.id}"><h3>${p.nombre}</h3></a>
+            <div class="precio-row">
+              <span class="precio">S/ ${p.precio.toFixed(2)}</span>
+              <span class="unidad-tag">${p.unidad}</span>
+            </div>
+            <button class="btn-agregar" onclick="agregarAlCarrito(${p.id})">+ Agregar a cotización</button>
+          </div>
+        </article>
+      `).join('');
+
+      // Paginación inteligente
+      // Paginación completa con botones Anterior / Siguiente
+      const pagDiv = document.getElementById('paginacion');
+      if (totalPaginas <= 1) { pagDiv.innerHTML = ''; return; }
+      let botones = '';
+      if (paginaActual > 1) {
+        botones += `<button class="page-btn" onclick="irPagina(${paginaActual - 1})">← Anterior</button>`;
+      }
+      const inicioPag = Math.max(1, paginaActual - 2);
+      const finPag = Math.min(totalPaginas, paginaActual + 2);
+      for (let i = inicioPag; i <= finPag; i++) {
+        botones += `<button class="page-btn ${i === paginaActual ? 'active' : ''}" onclick="irPagina(${i})">${i}</button>`;
+      }
+      if (paginaActual < totalPaginas) {
+        botones += `<button class="page-btn" onclick="irPagina(${paginaActual + 1})">Siguiente →</button>`;
+      }
+      botones += `<span style="align-self:center; font-size:0.85rem; color:var(--text-muted); margin-left:0.5rem;">Página ${paginaActual} de ${totalPaginas}</span>`;
+      pagDiv.innerHTML = botones;
+    }
+
+    function irPagina(n) {
+      paginaActual = n;
+      renderizarCatalogo();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('input[name="filtro-cat"]').forEach(r => r.addEventListener('change', () => { paginaActual = 1; renderizarCatalogo(); }));
+    document.getElementById('orden-select').addEventListener('change', renderizarCatalogo);
+    document.getElementById('input-busqueda').addEventListener('input', () => { paginaActual = 1; renderizarCatalogo(); });
+
+    renderizarCatalogo();
   </script>
 </body>
 </html>
