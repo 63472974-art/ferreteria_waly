@@ -33,7 +33,8 @@
         <li><a href="empresas.html">Empresas</a></li>
         <li><a href="nosotros.html">Nosotros</a></li>
         <li><a href="contacto.html">Contacto</a></li>
-        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
+        <li><a href="admin.html" style="color: var(--primary); font-weight: 700;">⚙ Admin</a></li>
+        <li><button type="button" class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
       </ul>
     </nav>
   </header>
@@ -61,42 +62,42 @@
 
     <div class="grid-categorias">
       <a href="catalogo.html?cat=electricas" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=400&q=80" alt="Eléctricas">
+        <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=400&q=75" alt="Eléctricas" loading="lazy">
         <span>Herramientas Eléctricas</span>
         <small>Amoladoras, discos y brocas</small>
       </a>
       <a href="catalogo.html?cat=manuales" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=400&q=80" alt="Manuales">
+        <img src="https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=400&q=75" alt="Manuales" loading="lazy">
         <span>Herramientas Manuales</span>
         <small>Alicates, winchas y combas</small>
       </a>
       <a href="catalogo.html?cat=plomeria" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=400&q=80" alt="Plomería">
+        <img src="https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=400&q=75" alt="Plomería" loading="lazy">
         <span>Gasfitería y Tubos</span>
         <small>PVC, válvulas y tanques</small>
       </a>
       <a href="catalogo.html?cat=electricidad" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=400&q=80" alt="Electricidad">
+        <img src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=400&q=75" alt="Electricidad" loading="lazy">
         <span>Material Eléctrico</span>
         <small>Cables Indeco, LED y cintas</small>
       </a>
       <a href="catalogo.html?cat=pinturas" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=400&q=80" alt="Pinturas">
+        <img src="https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=400&q=75" alt="Pinturas" loading="lazy">
         <span>Pinturas y Acabados</span>
         <small>Látex, esmaltes y barnices</small>
       </a>
       <a href="catalogo.html?cat=construccion" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80" alt="Construcción">
+        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=75" alt="Construcción" loading="lazy">
         <span>Construcción y Acero</span>
         <small>Cemento, fierro y mallas</small>
       </a>
       <a href="catalogo.html?cat=seguridad" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=400&q=80" alt="Seguridad">
+        <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=400&q=75" alt="Seguridad" loading="lazy">
         <span>Seguridad Industrial</span>
         <small>Cascos, arneses y guantes</small>
       </a>
       <a href="catalogo.html?cat=cerrajeria" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=400&q=80" alt="Cerrajería">
+        <img src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=400&q=75" alt="Cerrajería" loading="lazy">
         <span>Cerrajería y Fijaciones</span>
         <small>Candados, bisagras y pernos</small>
       </a>
@@ -109,7 +110,7 @@
         <h2>Productos Destacados</h2>
         <p>Los artículos más solicitados por maestros de obra y contratistas</p>
       </div>
-      <a href="catalogo.html" class="btn-primary">Ver los 2,973 productos</a>
+      <a href="catalogo.html" class="btn-primary" id="btn-ver-todos">Ver todo el catálogo</a>
     </div>
     <div class="grid-productos" id="grid-destacados"></div>
   </section>
@@ -156,6 +157,7 @@
         <li><a href="empresas.html">Ventas Corporativas</a></li>
         <li><a href="nosotros.html">Sobre Nosotros</a></li>
         <li><a href="contacto.html">Ubicación y Contacto</a></li>
+        <li><a href="admin.html">Panel Administrador</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -167,24 +169,40 @@
   <script src="js/catalogo.js"></script>
   <script src="js/app.js"></script>
   <script>
-    const cont = document.getElementById('grid-destacados');
-    cont.innerHTML = PRODUCTOS.filter(p => p.destacado).slice(0, 8).map(p => `
-      <article class="producto-card">
-        <a href="producto.html?id=${p.id}" class="prod-img-wrap">
-          <span class="badge-cat">${NOMBRES_CATEGORIA[p.cat] || 'Ferretería'}</span>
-          <img src="${obtenerImagenProducto(p)}" alt="${p.nombre}" loading="lazy">
-        </a>
-        <div class="prod-body">
-          <span class="marca">${p.marca}</span>
-          <a href="producto.html?id=${p.id}"><h3>${p.nombre}</h3></a>
-          <div class="precio-row">
-            <span class="precio">S/ ${p.precio.toFixed(2)}</span>
-            <span class="unidad-tag">${p.unidad}</span>
+    document.addEventListener('DOMContentLoaded', () => {
+      const cont = document.getElementById('grid-destacados');
+      const btnTodos = document.getElementById('btn-ver-todos');
+
+      if (typeof PRODUCTOS === 'undefined' || !Array.isArray(PRODUCTOS) || PRODUCTOS.length === 0) {
+        cont.innerHTML = '<p style="color:var(--text-muted);">No hay productos cargados en js/catalogo.js.</p>';
+        return;
+      }
+
+      if (btnTodos) {
+        btnTodos.textContent = `Ver los ${PRODUCTOS.length.toLocaleString('es-PE')} productos`;
+      }
+
+      const destacados = PRODUCTOS.filter(p => p.destacado);
+      const listaMostrar = (destacados.length > 0 ? destacados : PRODUCTOS).slice(0, 8);
+
+      cont.innerHTML = listaMostrar.map(p => `
+        <article class="producto-card">
+          <a href="producto.html?id=${p.id}" class="prod-img-wrap">
+            <span class="badge-cat">${NOMBRES_CATEGORIA[p.cat] || 'Ferretería'}</span>
+            <img src="${obtenerImagenProducto(p)}" alt="${p.nombre}" loading="lazy">
+          </a>
+          <div class="prod-body">
+            <span class="marca">${p.marca}</span>
+            <a href="producto.html?id=${p.id}"><h3>${p.nombre}</h3></a>
+            <div class="precio-row">
+              <span class="precio">S/ ${Number(p.precio).toFixed(2)}</span>
+              <span class="unidad-tag">${p.unidad}</span>
+            </div>
+            <button type="button" class="btn-agregar" onclick="agregarAlCarrito(${p.id})">+ Agregar a cotización</button>
           </div>
-          <button class="btn-agregar" onclick="agregarAlCarrito(${p.id})">+ Agregar a cotización</button>
-        </div>
-      </article>
-    `).join('');
+        </article>
+      `).join('');
+    });
   </script>
 </body>
 </html>

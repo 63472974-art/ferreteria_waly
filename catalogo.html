@@ -107,7 +107,10 @@
 
       let filtrados = PRODUCTOS.filter(p => {
         const okCat = cat === 'todas' || p.cat === cat;
-        const okText = !q || p.nombre.toLowerCase().includes(q) || p.marca.toLowerCase().includes(q) || p.codigo.includes(q);
+        const okText = !q ||
+          p.nombre.toLowerCase().includes(q) ||
+          p.marca.toLowerCase().includes(q) ||
+          String(p.codigo || '').toLowerCase().includes(q);
         return okCat && okText;
       });
 

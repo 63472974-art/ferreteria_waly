@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrador | Ferretería Waly</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Modo Administrador — Ferretería Waly</span>
+    <a href="index.html">← Volver a la Tienda</a>
+  </div>
+
+  <main id="login-admin" style="max-width:480px;margin:3rem auto;padding:0 1rem;">
+    <form id="form-login-admin" class="form-box">
+      <h1 style="margin-bottom:1.5rem;">Ingresar al panel</h1>
+      <div class="form-group">
+        <label for="login-usuario">Usuario</label>
+        <input id="login-usuario" name="username" type="text" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="login-clave">Contraseña</label>
+        <input id="login-clave" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <p id="login-error" role="alert" style="display:none;color:var(--danger);margin-bottom:1rem;"></p>
+      <button id="login-submit" class="btn-primary" type="submit">Ingresar</button>
+    </form>
+  </main>
+
+  <header id="admin-header" class="main-header" style="display:none;">
+    <div class="logo">
+      <a href="index.html">
+        <span class="logo-icon">W</span>
+        <span>Admin <strong>Waly</strong></span>
+      </a>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="busqueda-admin" placeholder="Buscar por código, nombre o marca...">
+      <button type="button" onclick="pagina=1; renderAdmin();">Buscar</button>
+    </div>
+    <button class="btn-primary" onclick="abrirFormulario()">+ Nuevo Producto</button>
+    <button id="logout-admin" class="page-btn" type="button">Cerrar sesión</button>
+  </header>
+
+  <main id="admin-content" style="display:none;padding:2rem 5%;max-width:1300px;margin:0 auto;">
+    <div id="caja-form" class="form-box" style="display:none; margin-bottom:2rem;"></div>
+
+    <div class="form-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <h2>Inventario General</h2>
+          <small id="info-total" style="color:var(--text-muted);">Cargando...</small>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Producto</th>
+              <th>Categoría</th>
+              <th>Marca</th>
+              <th>Precio (S/)</th>
+              <th>Stock</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-body"></tbody>
+        </table>
+      </div>
+
+      <div class="paginacion" id="paginacion-admin"></div>
+    </div>
+  </main>
+
+  <script src="js/catalogo.js"></script>
+  <script>
+    const NOMBRES_CAT = {
+      electricas: 'Herramientas Eléctricas',
+      manuales: 'Herramientas Manuales',
+      plomeria: 'Gasfitería y Tubos',
+      electricidad: 'Material Eléctrico',
+      pinturas: 'Pinturas y Acabados',
+      construccion: 'Construcción y Acero',
+      seguridad: 'Seguridad Industrial',
+      cerrajeria: 'Cerrajería y Fijaciones'
+    };
+
+    let pagina = 1;
+    const POR_PAGINA = 40; // Clave para que NUNCA se congele el navegador
+
+    function mostrarPanelAdmin() {
+      document.getElementById('login-admin').style.display = 'none';
+      document.getElementById('admin-header').style.display = 'flex';
+      document.getElementById('admin-content').style.display = 'block';
+      renderAdmin();
+    }
+
+    function mostrarErrorLogin(mensaje) {
+      const error = document.getElementById('login-error');
+      error.textContent = mensaje;
+      error.style.display = 'block';
+    }
+
+    async function revisarRespuestaAdmin(res) {
+      const data = await res.json();
+      if (res.status === 401) {
+        window.location.reload();
+        throw new Error('La sesión expiró. Inicia sesión nuevamente.');
+      }
+      if (!res.ok) throw new Error(data.error || 'No se pudo completar la solicitud.');
+      return data;
+    }
+
+    document.getElementById('form-login-admin').addEventListener('submit', async event => {
+      event.preventDefault();
+      const boton = document.getElementById('login-submit');
+      const error = document.getElementById('login-error');
+      error.style.display = 'none';
+      boton.disabled = true;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('login-usuario').value,
+            password: document.getElementById('login-clave').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo iniciar sesión.');
+        if (!data.ok) throw new Error('No se pudo iniciar sesión.');
+        mostrarPanelAdmin();
+      } catch (e) {
+        mostrarErrorLogin(e.message || 'No se pudo conectar con el servidor.');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    document.getElementById('logout-admin').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/admin/logout', { method: 'POST' });
+        await revisarRespuestaAdmin(res);
+        window.location.reload();
+      } catch (e) {
+        alert(e.message || 'No se pudo cerrar la sesión.');
+      }
+    });
+
+    function renderAdmin() {
+      const q = document.getElementById('busqueda-admin').value.toLowerCase().trim();
+      const filtrados = q
+        ? PRODUCTOS.filter(p =>
+            p.nombre.toLowerCase().includes(q) ||
+            String(p.codigo).toLowerCase().includes(q) ||
+            p.marca.toLowerCase().includes(q)
+          )
+        : PRODUCTOS;
+
+      const totalPags = Math.ceil(filtrados.length / POR_PAGINA) || 1;
+      if (pagina > totalPags) pagina = 1;
+
+      const inicio = (pagina - 1) * POR_PAGINA;
+      const visibles = filtrados.slice(inicio, inicio + POR_PAGINA);
+
+      document.getElementById('info-total').textContent =
+        `Mostrando ${visibles.length} de ${filtrados.length} productos (Página ${pagina} de ${totalPags})`;
+
+      document.getElementById('tabla-body').innerHTML = visibles.map(p => `
+        <tr>
+          <td><code>${p.codigo}</code></td>
+          <td><strong>${p.nombre}</strong></td>
+          <td>${NOMBRES_CAT[p.cat] || p.cat}</td>
+          <td>${p.marca}</td>
+          <td><strong>S/ ${Number(p.precio).toFixed(2)}</strong></td>
+          <td><span class="badge-stock">${p.stock ?? 20} ${p.unidad}</span></td>
+          <td style="white-space:nowrap;">
+            <button onclick="editar(${p.id})" style="background:var(--dark);color:#fff;border:none;padding:0.4rem 0.7rem;border-radius:6px;cursor:pointer;">Editar</button>
+            <button onclick="borrar(${p.id})" style="background:var(--danger);color:#fff;border:none;padding:0.4rem 0.7rem;border-radius:6px;cursor:pointer;margin-left:4px;">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+
+      let btns = '';
+      if (pagina > 1) btns += `<button class="page-btn" onclick="pagina--; renderAdmin();">← Anterior</button>`;
+      btns += `<span style="align-self:center;padding:0 0.8rem;font-weight:600;">Página ${pagina} de ${totalPags}</span>`;
+      if (pagina < totalPags) btns += `<button class="page-btn" onclick="pagina++; renderAdmin();">Siguiente →</button>`;
+      document.getElementById('paginacion-admin').innerHTML = btns;
+    }
+
+    function abrirFormulario(prod = null) {
+      const box = document.getElementById('caja-form');
+      box.style.display = 'block';
+      const esNuevo = !prod;
+      const p = prod || {
+        id: Date.now(),
+        codigo: 'W-' + Math.floor(1000 + Math.random() * 9000),
+        nombre: '',
+        cat: 'manuales',
+        marca: 'TRUPER',
+        unidad: 'UND',
+        precio: 0,
+        stock: 20
+      };
+
+      box.innerHTML = `
+        <h3 style="margin-bottom:1rem;">${esNuevo ? 'Agregar Nuevo Producto' : 'Editar Producto'}</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+          <div class="form-group"><label>Código</label><input id="f-cod" value="${p.codigo}"></div>
+          <div class="form-group"><label>Nombre</label><input id="f-nom" value="${p.nombre}"></div>
+          <div class="form-group"><label>Marca</label><input id="f-mar" value="${p.marca}"></div>
+          <div class="form-group"><label>Categoría</label>
+            <select id="f-cat">
+              ${Object.entries(NOMBRES_CAT).map(([k, v]) => `<option value="${k}" ${p.cat === k ? 'selected' : ''}>${v}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>Precio (S/)</label><input type="number" step="0.01" id="f-pre" value="${p.precio}"></div>
+          <div class="form-group"><label>Stock</label><input type="number" id="f-stk" value="${p.stock ?? 20}"></div>
+        </div>
+        <div style="display:flex;gap:0.8rem;margin-top:0.5rem;">
+          <button class="btn-primary" onclick="guardar(${p.id}, ${esNuevo})">Guardar en Servidor</button>
+          <button class="page-btn" onclick="document.getElementById('caja-form').style.display='none'">Cancelar</button>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function editar(id) {
+      const p = PRODUCTOS.find(x => x.id === id);
+      if (p) abrirFormulario(p);
+    }
+
+    async function guardar(id, esNuevo) {
+      const producto = {
+        id,
+        codigo: document.getElementById('f-cod').value.trim(),
+        nombre: document.getElementById('f-nom').value.trim(),
+        marca: document.getElementById('f-mar').value.trim() || 'FERRETERÍA WALY',
+        cat: document.getElementById('f-cat').value,
+        unidad: 'UND',
+        precio: parseFloat(document.getElementById('f-pre').value) || 0,
+        stock: parseInt(document.getElementById('f-stk').value) || 0,
+        destacado: true
+      };
+      if (!producto.nombre) return alert('Ingresa el nombre del producto');
+
+      let res;
+      try {
+        res = await fetch('/api/guardar-producto', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ producto, esNuevo })
+        });
+        await revisarRespuestaAdmin(res);
+      } catch (e) {
+        alert(e.message || 'No se pudo guardar el producto.');
+        return;
+      }
+      if (res.ok) {
+        if (esNuevo) PRODUCTOS.unshift(producto);
+        else {
+          const i = PRODUCTOS.findIndex(x => x.id === id);
+          if (i !== -1) PRODUCTOS[i] = { ...PRODUCTOS[i], ...producto };
+        }
+        document.getElementById('caja-form').style.display = 'none';
+        renderAdmin();
+        alert('Guardado correctamente');
+      }
+    }
+
+    async function borrar(id) {
+      if (!confirm('¿Eliminar producto?')) return;
+      let res;
+      try {
+        res = await fetch('/api/eliminar-producto', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        });
+        await revisarRespuestaAdmin(res);
+      } catch (e) {
+        alert(e.message || 'No se pudo eliminar el producto.');
+        return;
+      }
+      if (res.ok) {
+        const i = PRODUCTOS.findIndex(x => x.id === id);
+        if (i !== -1) PRODUCTOS.splice(i, 1);
+        renderAdmin();
+      }
+    }
+
+    document.getElementById('busqueda-admin').addEventListener('input', () => {
+      pagina = 1;
+      renderAdmin();
+    });
+
+    fetch('/api/admin/session')
+      .then(revisarRespuestaAdmin)
+      .then(data => {
+        if (data.authenticated) mostrarPanelAdmin();
+      })
+      .catch(e => mostrarErrorLogin(e.message || 'No se pudo conectar con el servidor.'));
+  </script>
+</body>
+</html>
