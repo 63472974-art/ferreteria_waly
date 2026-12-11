@@ -1,0 +1,5 @@
+.env
+__pycache__/
+*.pyc
+ventas.json
+clientes.json

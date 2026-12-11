@@ -22,8 +22,14 @@ const IMG_POR_CATEGORIA = {
 };
 
 function obtenerImagenProducto(p) {
+  if (Array.isArray(p.images) && p.images.length > 0) return p.images[0];
   if (p.img && p.img.trim() !== '') return p.img;
   return IMG_POR_CATEGORIA[p.cat] || IMG_POR_CATEGORIA.manuales;
+}
+
+function obtenerImagenesProducto(p) {
+  if (Array.isArray(p.images) && p.images.length > 0) return p.images;
+  return p.img ? [p.img] : [obtenerImagenProducto(p)];
 }
 
 // ================= CARRITO DE COTIZACIÓN =================
@@ -142,13 +148,215 @@ function enviarCotizacionWhatsApp() {
   window.open(`https://wa.me/51929696181?text=${encodeURIComponent(texto)}`, '_blank');
 }
 
-// ================= ACCESO AL PANEL ADMIN =================
-function abrirPanelAdmin() {
-  window.location.href = 'admin.html';
-}
-
 function cerrarModal(id) {
   document.getElementById(id)?.classList.remove('open');
+}
+
+// ================= CUENTA DE CLIENTE =================
+function abrirModalCuenta(modoInicial = 'login') {
+  let modal = document.getElementById('modal-cuenta');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'modal-cuenta';
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+      <div class="modal-card client-auth-card">
+        <div class="modal-header">
+          <div>
+            <small class="auth-eyebrow">Mi cuenta Waly</small>
+            <h3 id="auth-titulo">Iniciar sesión</h3>
+          </div>
+          <button type="button" onclick="cerrarModal('modal-cuenta')" class="modal-close" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" data-auth-mode="login">Ingresar</button>
+            <button type="button" class="auth-tab" data-auth-mode="register">Crear cuenta</button>
+            <button type="button" class="auth-tab auth-tab-admin" data-auth-mode="admin">Administrador</button>
+          </div>
+          <div id="auth-session" class="auth-session"></div>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+  }
+  renderizarCuenta(modoInicial);
+  modal.classList.add('open');
+}
+
+function renderizarCuenta(modo = 'login') {
+  document.querySelectorAll('.auth-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.dataset.authMode === modo);
+  });
+  const titulo = document.getElementById('auth-titulo');
+  const contenedor = document.getElementById('auth-session');
+  if (!contenedor) return;
+  if (modo === 'profile') {
+    fetch('/api/client/session')
+      .then(response => response.json())
+      .then(data => {
+        if (data.authenticated) renderizarPerfilCliente(data.cliente);
+        else renderizarCuenta('login');
+      });
+    return;
+  }
+  if (modo === 'admin') {
+    if (titulo) titulo.textContent = 'Acceso administrativo';
+    contenedor.innerHTML = `
+      <div class="auth-security-note">
+        <span class="auth-security-icon" aria-hidden="true">◆</span>
+        <div>
+          <strong>Área restringida</strong>
+          <p>Acceso exclusivo para el personal autorizado de Ferretería Waly.</p>
+        </div>
+      </div>
+      <form id="form-login-administrador" class="auth-form">
+        <div class="form-group"><label for="login-admin-usuario">Usuario administrador</label><input id="login-admin-usuario" name="username" autocomplete="username" required></div>
+        <div class="form-group"><label for="login-admin-password">Contraseña</label><input id="login-admin-password" name="password" type="password" autocomplete="current-password" required></div>
+        <p id="auth-error-admin" class="auth-error" role="alert"></p>
+        <button class="btn-primary auth-submit auth-admin-submit" type="submit">Ingresar al panel</button>
+      </form>`;
+    document.getElementById('form-login-administrador').addEventListener('submit', async event => {
+      event.preventDefault();
+      const error = document.getElementById('auth-error-admin');
+      const submit = event.currentTarget.querySelector('[type="submit"]');
+      error.textContent = '';
+      submit.disabled = true;
+      try {
+        const response = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('login-admin-usuario').value,
+            password: document.getElementById('login-admin-password').value
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Usuario o contraseña incorrectos.');
+        window.location.href = 'admin.html';
+      } catch (exception) {
+        error.textContent = exception.message;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+    return;
+  }
+  if (titulo) titulo.textContent = modo === 'register' ? 'Crear cuenta' : 'Iniciar sesión';
+
+  if (modo === 'register') {
+    contenedor.innerHTML = `
+      <form id="form-register-cliente" class="auth-form">
+        <div class="form-group"><label for="register-nombre">Nombre completo</label><input id="register-nombre" autocomplete="name" required></div>
+        <div class="form-group"><label for="register-email">Correo electrónico</label><input id="register-email" type="email" autocomplete="email" required></div>
+        <div class="form-group"><label for="register-telefono">WhatsApp</label><input id="register-telefono" type="tel" autocomplete="tel" placeholder="+51"></div>
+        <div class="form-group"><label for="register-password">Contraseña</label><input id="register-password" type="password" autocomplete="new-password" minlength="8" required></div>
+        <p id="auth-error-register" class="auth-error" role="alert"></p>
+        <button class="btn-primary auth-submit" type="submit">Crear mi cuenta</button>
+      </form>`;
+    document.getElementById('form-register-cliente').addEventListener('submit', async event => {
+      event.preventDefault();
+      await enviarAutenticacionCliente('/api/client/register', {
+        nombre: document.getElementById('register-nombre').value,
+        email: document.getElementById('register-email').value,
+        telefono: document.getElementById('register-telefono').value,
+        password: document.getElementById('register-password').value
+      }, 'auth-error-register');
+    });
+    return;
+  }
+
+  contenedor.innerHTML = `
+    <form id="form-login-cliente" class="auth-form">
+      <div class="form-group"><label for="login-email">Correo electrónico</label><input id="login-email" type="email" autocomplete="email" required></div>
+      <div class="form-group"><label for="login-password">Contraseña</label><input id="login-password" type="password" autocomplete="current-password" required></div>
+      <p id="auth-error-login" class="auth-error" role="alert"></p>
+      <button class="btn-primary auth-submit" type="submit">Ingresar a mi cuenta</button>
+    </form>`;
+  document.getElementById('form-login-cliente').addEventListener('submit', async event => {
+    event.preventDefault();
+    await enviarAutenticacionCliente('/api/client/login', {
+      email: document.getElementById('login-email').value,
+      password: document.getElementById('login-password').value
+    }, 'auth-error-login');
+  });
+}
+
+async function enviarAutenticacionCliente(url, datos, errorId) {
+  const error = document.getElementById(errorId);
+  if (error) error.textContent = '';
+  const submit = document.querySelector(`#${errorId}`)?.closest('form')?.querySelector('[type="submit"]');
+  if (submit) submit.disabled = true;
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'No se pudo completar el acceso.');
+    cerrarModal('modal-cuenta');
+    actualizarAccesoCliente();
+  } catch (exception) {
+    if (error) error.textContent = exception.message;
+  } finally {
+    if (submit) submit.disabled = false;
+  }
+}
+
+async function actualizarAccesoCliente() {
+  try {
+    const response = await fetch('/api/client/session');
+    const data = await response.json();
+    const boton = document.getElementById('btn-cuenta-cliente');
+    if (!boton) return;
+    if (data.authenticated) {
+      const nombre = data.cliente.nombre.split(' ')[0];
+      boton.textContent = `👤 ${nombre}`;
+      boton.dataset.authenticated = 'true';
+    } else {
+      boton.textContent = 'Mi cuenta';
+      boton.dataset.authenticated = 'false';
+    }
+  } catch (_) {}
+}
+
+async function abrirCuentaPersonal() {
+  try {
+    const response = await fetch('/api/client/session');
+    const data = await response.json();
+    if (!data.authenticated) {
+      abrirModalCuenta('login');
+      return;
+    }
+    abrirModalCuenta('profile');
+  } catch (_) {
+    abrirModalCuenta('login');
+  }
+}
+
+function renderizarPerfilCliente(cliente) {
+  const contenedor = document.getElementById('auth-session');
+  const titulo = document.getElementById('auth-titulo');
+  if (!contenedor) return;
+  if (titulo) titulo.textContent = 'Mi cuenta';
+  document.querySelectorAll('.auth-tab').forEach(tab => tab.classList.remove('active'));
+  contenedor.innerHTML = `
+    <div class="client-profile">
+      <div class="client-profile-avatar">${String(cliente.nombre).charAt(0).toUpperCase()}</div>
+      <h4>${cliente.nombre}</h4>
+      <p>${cliente.email}</p>
+      ${cliente.telefono ? `<p>${cliente.telefono}</p>` : ''}
+      <div class="client-profile-actions">
+        <button type="button" class="btn-primary" onclick="cerrarModal('modal-cuenta'); document.getElementById('modal-cotizacion')?.classList.add('open')">Ver cotización</button>
+        <button type="button" class="page-btn" onclick="cerrarSesionCliente()">Cerrar sesión</button>
+      </div>
+    </div>`;
+}
+
+async function cerrarSesionCliente() {
+  await fetch('/api/client/logout', { method: 'POST' });
+  actualizarAccesoCliente();
+  cerrarModal('modal-cuenta');
 }
 
 // ================= INICIALIZACIÓN AUTOMÁTICA =================
@@ -160,14 +368,18 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', abrirModalCotizacion);
   });
 
-  // Inyectar acceso directo al inicio de sesión de administrador.
-  const topBar = document.querySelector('.top-bar');
-  if (topBar && !document.getElementById('btn-acceso-admin')) {
-    const adminBtn = document.createElement('button');
-    adminBtn.id = 'btn-acceso-admin';
-    adminBtn.textContent = '⚙ Admin';
-    adminBtn.style.cssText = 'background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2);padding:0.2rem 0.65rem;border-radius:6px;font-size:0.75rem;cursor:pointer;margin-left:1rem;';
-    adminBtn.onclick = abrirPanelAdmin;
-    topBar.appendChild(adminBtn);
+  document.addEventListener('click', event => {
+    const tab = event.target.closest('.auth-tab');
+    if (tab) renderizarCuenta(tab.dataset.authMode);
+  });
+
+  const navList = document.querySelector('.main-nav ul');
+  if (navList && !document.getElementById('btn-cuenta-cliente')) {
+    const item = document.createElement('li');
+    item.innerHTML = '<button type="button" id="btn-cuenta-cliente" class="btn-client-account">Mi cuenta</button>';
+    navList.insertBefore(item, navList.lastElementChild);
+    document.getElementById('btn-cuenta-cliente').addEventListener('click', abrirCuentaPersonal);
   }
+  actualizarAccesoCliente();
+
 });

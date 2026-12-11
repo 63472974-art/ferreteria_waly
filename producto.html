@@ -38,7 +38,7 @@
 
   <main style="padding: 2.5rem 5%; max-width: 1200px; margin: 0 auto;">
     <a href="catalogo.html" style="color: var(--primary-dark); font-weight: 700;">← Volver al catálogo</a>
-    <div id="detalle-producto" class="form-box" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem; margin-top:1.2rem;"></div>
+    <div id="detalle-producto" class="form-box product-detail" style="margin-top:1.2rem;"></div>
   </main>
 
   <footer class="main-footer">
@@ -70,9 +70,15 @@
     const producto = PRODUCTOS.find(p => p.id === id) || PRODUCTOS[0];
     document.title = `${producto.nombre} | Ferretería Waly`;
 
+    const imagenes = obtenerImagenesProducto(producto);
     document.getElementById('detalle-producto').innerHTML = `
-      <div>
-        <img src="${obtenerImagenProducto(producto)}" alt="${producto.nombre}" style="width:100%; max-height:420px; object-fit:cover; border-radius:10px; border:1px solid var(--border);">
+      <div class="product-gallery">
+        <img id="imagen-principal" src="${imagenes[0]}" alt="${producto.nombre}" class="product-main-image">
+        ${imagenes.length > 1 ? `<div class="product-thumbnails">${imagenes.map((imagen, indice) => `
+          <button type="button" class="product-thumbnail ${indice === 0 ? 'active' : ''}" onclick="seleccionarImagenProducto(${indice})" aria-label="Ver imagen ${indice + 1}">
+            <img src="${imagen}" alt="">
+          </button>
+        `).join('')}</div>` : ''}
       </div>
       <div>
         <span class="marca">${producto.marca} • ${NOMBRES_CATEGORIA[producto.cat] || 'Ferretería'}</span>
@@ -94,6 +100,13 @@
         </div>
       </div>
     `;
+
+    function seleccionarImagenProducto(indice) {
+      document.getElementById('imagen-principal').src = imagenes[indice];
+      document.querySelectorAll('.product-thumbnail').forEach((boton, i) => {
+        boton.classList.toggle('active', i === indice);
+      });
+    }
   </script>
 </body>
 </html>

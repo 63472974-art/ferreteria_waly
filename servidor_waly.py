@@ -3,6 +3,7 @@ import socketserver
 import json
 import base64
 import hmac
+import hashlib
 import os
 import re
 import secrets
@@ -10,8 +11,30 @@ import threading
 import time
 from datetime import datetime
 
+
+def cargar_entorno_local():
+    ruta_env = os.path.join(os.getcwd(), '.env')
+    if not os.path.isfile(ruta_env):
+        return
+    with open(ruta_env, 'r', encoding='utf-8') as archivo:
+        for linea in archivo:
+            linea = linea.strip()
+            if not linea or linea.startswith('#') or '=' not in linea:
+                continue
+            clave, valor = linea.split('=', 1)
+            clave = clave.strip()
+            valor = valor.strip().strip('"').strip("'")
+            if clave and clave not in os.environ:
+                os.environ[clave] = valor
+
+
+cargar_entorno_local()
+
 PORT = 8000
 os.makedirs('img', exist_ok=True)
+MAX_REQUEST_BYTES = 12 * 1024 * 1024
+MAX_IMAGE_BYTES = 4 * 1024 * 1024
+MAX_PRODUCT_IMAGES = 8
 
 # Caché en memoria para no leer/parsear el archivo gigante en cada clic
 CACHE_PRODUCTOS = None
@@ -19,6 +42,46 @@ ADMIN_SESSION_COOKIE = 'waly_admin_session'
 ADMIN_SESSION_SECONDS = 8 * 60 * 60
 ADMIN_SESSIONS = {}
 ADMIN_SESSIONS_LOCK = threading.Lock()
+CLIENT_SESSION_COOKIE = 'waly_client_session'
+CLIENT_SESSION_SECONDS = 30 * 24 * 60 * 60
+CLIENT_SESSIONS = {}
+CLIENT_SESSIONS_LOCK = threading.Lock()
+CLIENTES_FILE = 'clientes.json'
+
+
+def leer_clientes():
+    if not os.path.exists(CLIENTES_FILE):
+        return []
+    with open(CLIENTES_FILE, 'r', encoding='utf-8') as archivo:
+        try:
+            clientes = json.load(archivo)
+            return clientes if isinstance(clientes, list) else []
+        except json.JSONDecodeError:
+            return []
+
+
+def guardar_clientes(clientes):
+    temporal = CLIENTES_FILE + '.tmp'
+    with open(temporal, 'w', encoding='utf-8') as archivo:
+        json.dump(clientes, archivo, ensure_ascii=False, indent=2)
+    os.replace(temporal, CLIENTES_FILE)
+
+
+def crear_hash_password(password, salt=None):
+    salt = salt or secrets.token_hex(16)
+    derivado = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt.encode('ascii'), 100000)
+    return salt, derivado.hex()
+
+
+def validar_password(password, usuario):
+    if not isinstance(password, str):
+        return False
+    salt = usuario.get('password_salt')
+    hash_guardado = usuario.get('password_hash')
+    if not isinstance(salt, str) or not isinstance(hash_guardado, str):
+        return False
+    _, hash_calculado = crear_hash_password(password, salt)
+    return hmac.compare_digest(hash_calculado, hash_guardado)
 
 def leer_productos():
     global CACHE_PRODUCTOS
@@ -61,6 +124,45 @@ def guardar_ventas(ventas):
     with open('ventas.json', 'w', encoding='utf-8') as f:
         json.dump(ventas, f, ensure_ascii=False, indent=2)
 
+def guardar_imagen_producto(producto_id, data_url):
+    match = re.fullmatch(r'data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/]*={0,2})', data_url)
+    if not match:
+        raise ValueError('Formato de imagen no válido.')
+
+    mime, encoded = match.groups()
+    try:
+        contenido = base64.b64decode(encoded, validate=True)
+    except (ValueError, base64.binascii.Error) as error:
+        raise ValueError('La imagen está dañada o no es válida.') from error
+    if not contenido or len(contenido) > MAX_IMAGE_BYTES:
+        raise ValueError('Cada imagen debe pesar menos de 4 MB.')
+
+    formatos = {
+        'jpeg': (b'\xff\xd8\xff', 'jpg'),
+        'png': (b'\x89PNG\r\n\x1a\n', 'png'),
+        'webp': (b'RIFF', 'webp')
+    }
+    firma, extension = formatos[mime]
+    if not contenido.startswith(firma) or (mime == 'webp' and contenido[8:12] != b'WEBP'):
+        raise ValueError('El contenido de la imagen no coincide con su formato.')
+
+    id_seguro = re.sub(r'[^A-Za-z0-9_-]', '', str(producto_id)) or 'producto'
+    nombre = f'{id_seguro}-{secrets.token_hex(8)}.{extension}'
+    carpeta = os.path.join('img', 'products')
+    os.makedirs(carpeta, exist_ok=True)
+    ruta = os.path.join(carpeta, nombre)
+    with open(ruta, 'wb') as archivo:
+        archivo.write(contenido)
+    return ruta.replace(os.sep, '/')
+
+def producto_image_paths(producto):
+    imagenes = producto.get('images', [])
+    if not isinstance(imagenes, list):
+        imagenes = []
+    if not imagenes and producto.get('img'):
+        imagenes = [producto['img']]
+    return {image for image in imagenes if isinstance(image, str)}
+
 # Servidor MULTIHILO: evita que el navegador congele Python
 class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads = True
@@ -102,9 +204,51 @@ class WalyHandler(http.server.SimpleHTTPRequestHandler):
                 return False
             return True
 
+    def client_session_token(self):
+        for cookie in self.headers.get('Cookie', '').split(';'):
+            name, separator, value = cookie.strip().partition('=')
+            if separator and name == CLIENT_SESSION_COOKIE:
+                return value
+        return None
+
+    def client_session(self):
+        token = self.client_session_token()
+        if not token:
+            return None
+        now = time.time()
+        with CLIENT_SESSIONS_LOCK:
+            cliente_id = CLIENT_SESSIONS.get(token)
+            if not cliente_id:
+                return None
+            expires_at = cliente_id.get('expires_at')
+            if not isinstance(expires_at, (int, float)) or expires_at <= now:
+                CLIENT_SESSIONS.pop(token, None)
+                return None
+            return cliente_id
+
     def do_GET(self):
         if self.path == '/api/admin/session':
             self.send_json({'authenticated': self.admin_session_valid()})
+            return
+        if self.path == '/api/client/session':
+            sesion = self.client_session()
+            if not sesion:
+                self.send_json({'authenticated': False})
+                return
+            clientes = leer_clientes()
+            cliente = next((item for item in clientes if item.get('id') == sesion.get('id')), None)
+            if not cliente:
+                self.send_json({'authenticated': False})
+                return
+            self.send_json({
+                'authenticated': True,
+                'cliente': {
+                    'id': cliente['id'],
+                    'nombre': cliente['nombre'],
+                    'email': cliente['email'],
+                    'telefono': cliente.get('telefono', '')
+                }
+            })
             return
         if self.path == '/api/ventas':
             self.send_json(leer_ventas())
@@ -116,6 +260,9 @@ class WalyHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):
         length = int(self.headers.get('Content-Length', 0))
+        if length > MAX_REQUEST_BYTES:
+            self.send_json({'error': 'La solicitud excede el límite de tamaño permitido.'}, 413)
+            return
         body = self.rfile.read(length).decode('utf-8')
         data = json.loads(body) if body else {}
 
@@ -169,40 +316,188 @@ class WalyHandler(http.server.SimpleHTTPRequestHandler):
             )
             return
 
+        if self.path == '/api/client/register':
+            nombre = str(data.get('nombre', '')).strip()
+            email = str(data.get('email', '')).strip().lower()
+            telefono = str(data.get('telefono', '')).strip()
+            password = data.get('password', '')
+
+            if len(nombre) < 2:
+                self.send_json({'error': 'Ingresa tu nombre completo.'}, 400)
+                return
+            if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
+                self.send_json({'error': 'Ingresa un correo electrónico válido.'}, 400)
+                return
+            if not isinstance(password, str) or len(password) < 8:
+                self.send_json({'error': 'La contraseña debe tener al menos 8 caracteres.'}, 400)
+                return
+
+            clientes = leer_clientes()
+            if any(cliente.get('email', '').lower() == email for cliente in clientes):
+                self.send_json({'error': 'Ya existe una cuenta con ese correo.'}, 409)
+                return
+
+            salt, password_hash = crear_hash_password(password)
+            cliente = {
+                'id': max([int(item.get('id', 0)) for item in clientes] or [1000]) + 1,
+                'nombre': nombre,
+                'email': email,
+                'telefono': telefono,
+                'password_salt': salt,
+                'password_hash': password_hash,
+                'creado': datetime.now().isoformat(timespec='seconds'),
+                'cotizaciones': []
+            }
+            clientes.append(cliente)
+            guardar_clientes(clientes)
+
+            token = secrets.token_urlsafe(32)
+            expires_at = time.time() + CLIENT_SESSION_SECONDS
+            with CLIENT_SESSIONS_LOCK:
+                CLIENT_SESSIONS[token] = {'id': cliente['id'], 'expires_at': expires_at}
+            cookie = (
+                f'{CLIENT_SESSION_COOKIE}={token}; Max-Age={CLIENT_SESSION_SECONDS}; '
+                'Path=/; HttpOnly; SameSite=Strict'
+            )
+            self.send_json({
+                'ok': True,
+                'cliente': {
+                    'id': cliente['id'],
+                    'nombre': cliente['nombre'],
+                    'email': cliente['email'],
+                    'telefono': cliente['telefono']
+                }
+            }, headers={'Set-Cookie': cookie})
+            return
+
+        if self.path == '/api/client/login':
+            email = str(data.get('email', '')).strip().lower()
+            password = data.get('password', '')
+            clientes = leer_clientes()
+            cliente = next((item for item in clientes if item.get('email', '').lower() == email), None)
+            if not cliente or not validar_password(password, cliente):
+                self.send_json({'error': 'Correo o contraseña incorrectos.'}, 401)
+                return
+
+            token = secrets.token_urlsafe(32)
+            expires_at = time.time() + CLIENT_SESSION_SECONDS
+            with CLIENT_SESSIONS_LOCK:
+                CLIENT_SESSIONS[token] = {'id': cliente['id'], 'expires_at': expires_at}
+            cookie = (
+                f'{CLIENT_SESSION_COOKIE}={token}; Max-Age={CLIENT_SESSION_SECONDS}; '
+                'Path=/; HttpOnly; SameSite=Strict'
+            )
+            self.send_json({
+                'ok': True,
+                'cliente': {
+                    'id': cliente['id'],
+                    'nombre': cliente['nombre'],
+                    'email': cliente['email'],
+                    'telefono': cliente.get('telefono', '')
+                }
+            }, headers={'Set-Cookie': cookie})
+            return
+
+        if self.path == '/api/client/logout':
+            token = self.client_session_token()
+            if token:
+                with CLIENT_SESSIONS_LOCK:
+                    CLIENT_SESSIONS.pop(token, None)
+            self.send_json(
+                {'ok': True},
+                headers={
+                    'Set-Cookie': (
+                        f'{CLIENT_SESSION_COOKIE}=; Max-Age=0; Path=/; '
+                        'HttpOnly; SameSite=Strict'
+                    )
+                }
+            )
+            return
+
         if self.path in ('/api/guardar-producto', '/api/eliminar-producto'):
             if not self.admin_session_valid():
                 self.send_json({'error': 'Inicia sesión como administrador.'}, 401)
                 return
 
         if self.path == '/api/guardar-producto':
-            producto = data['producto']
+            producto = data.get('producto')
+            if not isinstance(producto, dict) or 'id' not in producto:
+                self.send_json({'error': 'Datos del producto no válidos.'}, 400)
+                return
             img_base64 = data.get('imgBase64', '')
             es_nuevo = data.get('esNuevo', False)
 
-            if img_base64 and img_base64.startswith('data:image'):
-                header, encoded = img_base64.split(',', 1)
-                ext = 'png' if 'png' in header else ('webp' if 'webp' in header else 'jpg')
-                nombre_limpio = re.sub(r'[^a-zA-Z0-9_-]', '', str(producto.get('codigo', producto['id']))) or f"prod_{producto['id']}"
-                ruta_img = f"img/{nombre_limpio}.{ext}"
-                with open(ruta_img, 'wb') as f_img:
-                    f_img.write(base64.b64decode(encoded))
-                producto['img'] = ruta_img
-
             lista = leer_productos()
+            producto_id = producto['id']
+            actual = next((p for p in lista if p.get('id') == producto_id), {})
+            rutas_anteriores = producto_image_paths(actual)
+            imagenes = data.get('images', producto.get('images', []))
+            if not isinstance(imagenes, list) or len(imagenes) > MAX_PRODUCT_IMAGES:
+                self.send_json({'error': f'Cada producto puede tener hasta {MAX_PRODUCT_IMAGES} imágenes.'}, 400)
+                return
+
+            rutas_nuevas = []
+            imagenes_generadas = []
+            try:
+                for imagen in imagenes:
+                    if not isinstance(imagen, str):
+                        raise ValueError('La lista de imágenes no es válida.')
+                    if imagen.startswith('data:'):
+                        ruta = guardar_imagen_producto(producto_id, imagen)
+                        imagenes_generadas.append(ruta)
+                    elif re.fullmatch(r'img/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp)', imagen, re.IGNORECASE):
+                        ruta = imagen
+                    elif re.fullmatch(r'https://[^\s<>"]+', imagen):
+                        ruta = imagen
+                    else:
+                        raise ValueError('La ruta de una imagen no es válida.')
+                    rutas_nuevas.append(ruta)
+
+                if img_base64 and not rutas_nuevas:
+                    ruta = guardar_imagen_producto(producto_id, img_base64)
+                    rutas_nuevas.append(ruta)
+                    imagenes_generadas.append(ruta)
+            except ValueError as error:
+                for imagen in imagenes_generadas:
+                    if os.path.isfile(imagen):
+                        os.remove(imagen)
+                self.send_json({'error': str(error)}, 400)
+                return
+
+            producto['images'] = rutas_nuevas
+            if rutas_nuevas:
+                producto['img'] = rutas_nuevas[0]
+            else:
+                producto.pop('img', None)
+
             if es_nuevo:
                 lista.insert(0, producto)
             else:
                 for i, item in enumerate(lista):
-                    if item['id'] == producto['id']:
+                    if item.get('id') == producto_id:
                         lista[i] = producto
                         break
             guardar_productos(lista)
-            self.send_json({'ok': True, 'img': producto.get('img', '')})
+            imagenes_en_uso = set().union(*(producto_image_paths(p) for p in lista))
+            for imagen in rutas_anteriores - imagenes_en_uso:
+                if imagen.startswith('img/products/'):
+                    ruta = os.path.normpath(imagen)
+                    if os.path.isfile(ruta):
+                        os.remove(ruta)
+            self.send_json({'ok': True, 'img': producto.get('img', ''), 'images': rutas_nuevas})
 
         elif self.path == '/api/eliminar-producto':
             prod_id = data['id']
-            lista = [p for p in leer_productos() if p['id'] != prod_id]
+            productos = leer_productos()
+            rutas_anteriores = set().union(*(producto_image_paths(p) for p in productos if p.get('id') == prod_id))
+            lista = [p for p in productos if p.get('id') != prod_id]
             guardar_productos(lista)
+            imagenes_en_uso = set().union(*(producto_image_paths(p) for p in lista))
+            for imagen in rutas_anteriores - imagenes_en_uso:
+                if imagen.startswith('img/products/'):
+                    ruta = os.path.normpath(imagen)
+                    if os.path.isfile(ruta):
+                        os.remove(ruta)
             self.send_json({'ok': True})
 
         elif self.path == '/api/emitir-comprobante':

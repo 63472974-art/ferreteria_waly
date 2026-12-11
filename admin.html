@@ -18,7 +18,7 @@
       <h1 style="margin-bottom:1.5rem;">Ingresar al panel</h1>
       <div class="form-group">
         <label for="login-usuario">Usuario</label>
-        <input id="login-usuario" name="username" type="text" autocomplete="username" required>
+        <input id="login-usuario" name="username" type="text" autocomplete="username" placeholder="Usuario administrador" required>
       </div>
       <div class="form-group">
         <label for="login-clave">Contraseña</label>
@@ -36,26 +36,40 @@
         <span>Admin <strong>Waly</strong></span>
       </a>
     </div>
-    <div class="search-bar">
-      <input type="text" id="busqueda-admin" placeholder="Buscar por código, nombre o marca...">
-      <button type="button" onclick="pagina=1; renderAdmin();">Buscar</button>
-    </div>
-    <button class="btn-primary" onclick="abrirFormulario()">+ Nuevo Producto</button>
     <button id="logout-admin" class="page-btn" type="button">Cerrar sesión</button>
   </header>
 
-  <main id="admin-content" style="display:none;padding:2rem 5%;max-width:1300px;margin:0 auto;">
+  <main id="admin-content" class="admin-page" style="display:none;">
+    <div class="admin-heading">
+      <div>
+        <h1>Gestión de inventario</h1>
+        <p>Administra productos, stock e imágenes de tu catálogo.</p>
+      </div>
+      <div class="admin-toolbar">
+        <div class="search-bar">
+          <input type="search" id="busqueda-admin" placeholder="Buscar por código, nombre o marca..." aria-label="Buscar productos">
+          <button type="button" onclick="pagina=1; renderAdmin();">Buscar</button>
+        </div>
+        <button class="btn-primary" type="button" onclick="abrirFormulario()">+ Nuevo producto</button>
+      </div>
+    </div>
+    <section class="admin-metrics" aria-label="Resumen de inventario">
+      <article class="metric-card"><small>Productos</small><strong id="metric-productos">0</strong><span>Inventario registrado</span></article>
+      <article class="metric-card"><small>Valor estimado</small><strong id="metric-valor">S/ 0.00</strong><span>Precio × stock</span></article>
+      <article class="metric-card"><small>Stock bajo</small><strong id="metric-stock-bajo">0</strong><span>Menos de 5 unidades</span></article>
+      <article class="metric-card"><small>Galerías</small><strong id="metric-galerias">0</strong><span>Productos con fotos</span></article>
+    </section>
     <div id="caja-form" class="form-box" style="display:none; margin-bottom:2rem;"></div>
 
-    <div class="form-box">
+    <section class="form-box admin-card" aria-labelledby="inventario-titulo">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
         <div>
-          <h2>Inventario General</h2>
+          <h2 id="inventario-titulo">Inventario general</h2>
           <small id="info-total" style="color:var(--text-muted);">Cargando...</small>
         </div>
       </div>
 
-      <div style="overflow-x:auto;">
+      <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
             <tr>
@@ -73,7 +87,7 @@
       </div>
 
       <div class="paginacion" id="paginacion-admin"></div>
-    </div>
+    </section>
   </main>
 
   <script src="js/catalogo.js"></script>
@@ -91,6 +105,16 @@
 
     let pagina = 1;
     const POR_PAGINA = 40; // Clave para que NUNCA se congele el navegador
+    const MAX_IMAGENES = 8;
+    const MAX_IMAGEN_BYTES = 4 * 1024 * 1024;
+    let imagenesProducto = [];
+    let procesandoImagenes = false;
+
+    function escaparHTML(valor) {
+      return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[caracter]);
+    }
 
     function mostrarPanelAdmin() {
       document.getElementById('login-admin').style.display = 'none';
@@ -152,6 +176,16 @@
     });
 
     function renderAdmin() {
+      const totalValor = PRODUCTOS.reduce((total, producto) =>
+        total + (Number(producto.precio) || 0) * (Number(producto.stock ?? 20) || 0), 0);
+      const stockBajo = PRODUCTOS.filter(producto => (Number(producto.stock ?? 20) || 0) < 5).length;
+      const galerias = PRODUCTOS.filter(producto =>
+        (Array.isArray(producto.images) && producto.images.length > 0) || Boolean(producto.img)).length;
+      document.getElementById('metric-productos').textContent = PRODUCTOS.length.toLocaleString('es-PE');
+      document.getElementById('metric-valor').textContent = `S/ ${totalValor.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      document.getElementById('metric-stock-bajo').textContent = stockBajo.toLocaleString('es-PE');
+      document.getElementById('metric-galerias').textContent = galerias.toLocaleString('es-PE');
+
       const q = document.getElementById('busqueda-admin').value.toLowerCase().trim();
       const filtrados = q
         ? PRODUCTOS.filter(p =>
@@ -172,15 +206,15 @@
 
       document.getElementById('tabla-body').innerHTML = visibles.map(p => `
         <tr>
-          <td><code>${p.codigo}</code></td>
-          <td><strong>${p.nombre}</strong></td>
-          <td>${NOMBRES_CAT[p.cat] || p.cat}</td>
-          <td>${p.marca}</td>
+          <td><code>${escaparHTML(p.codigo)}</code></td>
+          <td><strong>${escaparHTML(p.nombre)}</strong></td>
+          <td>${escaparHTML(NOMBRES_CAT[p.cat] || p.cat)}</td>
+          <td>${escaparHTML(p.marca)}</td>
           <td><strong>S/ ${Number(p.precio).toFixed(2)}</strong></td>
-          <td><span class="badge-stock">${p.stock ?? 20} ${p.unidad}</span></td>
-          <td style="white-space:nowrap;">
-            <button onclick="editar(${p.id})" style="background:var(--dark);color:#fff;border:none;padding:0.4rem 0.7rem;border-radius:6px;cursor:pointer;">Editar</button>
-            <button onclick="borrar(${p.id})" style="background:var(--danger);color:#fff;border:none;padding:0.4rem 0.7rem;border-radius:6px;cursor:pointer;margin-left:4px;">Eliminar</button>
+          <td><span class="badge-stock">${escaparHTML(p.stock ?? 20)} ${escaparHTML(p.unidad)}</span></td>
+          <td class="admin-actions">
+            <button class="admin-action admin-action-edit" onclick="editar(${Number(p.id)})">Editar</button>
+            <button class="admin-action admin-action-delete" onclick="borrar(${Number(p.id)})">Eliminar</button>
           </td>
         </tr>
       `).join('');
@@ -193,6 +227,10 @@
     }
 
     function abrirFormulario(prod = null) {
+      if (procesandoImagenes) {
+        alert('Espera a que termine el procesamiento de las imágenes.');
+        return;
+      }
       const box = document.getElementById('caja-form');
       box.style.display = 'block';
       const esNuevo = !prod;
@@ -206,35 +244,225 @@
         precio: 0,
         stock: 20
       };
+      imagenesProducto = prod
+        ? (Array.isArray(prod.images) ? [...prod.images] : (prod.img ? [prod.img] : []))
+        : [];
 
       box.innerHTML = `
-        <h3 style="margin-bottom:1rem;">${esNuevo ? 'Agregar Nuevo Producto' : 'Editar Producto'}</h3>
+        <h2 style="margin-bottom:1rem;">${esNuevo ? 'Agregar nuevo producto' : 'Editar producto'}</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
-          <div class="form-group"><label>Código</label><input id="f-cod" value="${p.codigo}"></div>
-          <div class="form-group"><label>Nombre</label><input id="f-nom" value="${p.nombre}"></div>
-          <div class="form-group"><label>Marca</label><input id="f-mar" value="${p.marca}"></div>
-          <div class="form-group"><label>Categoría</label>
+          <div class="form-group"><label for="f-cod">Código</label><input id="f-cod" value="${escaparHTML(p.codigo)}" required></div>
+          <div class="form-group"><label for="f-nom">Nombre</label><input id="f-nom" value="${escaparHTML(p.nombre)}" required></div>
+          <div class="form-group"><label for="f-mar">Marca</label><input id="f-mar" value="${escaparHTML(p.marca)}"></div>
+          <div class="form-group"><label for="f-cat">Categoría</label>
             <select id="f-cat">
               ${Object.entries(NOMBRES_CAT).map(([k, v]) => `<option value="${k}" ${p.cat === k ? 'selected' : ''}>${v}</option>`).join('')}
             </select>
           </div>
-          <div class="form-group"><label>Precio (S/)</label><input type="number" step="0.01" id="f-pre" value="${p.precio}"></div>
-          <div class="form-group"><label>Stock</label><input type="number" id="f-stk" value="${p.stock ?? 20}"></div>
+          <div class="form-group"><label for="f-pre">Precio (S/)</label><input type="number" min="0" step="0.01" id="f-pre" value="${Number(p.precio) || 0}"></div>
+          <div class="form-group"><label for="f-stk">Stock</label><input type="number" min="0" id="f-stk" value="${Number(p.stock ?? 20)}"></div>
         </div>
-        <div style="display:flex;gap:0.8rem;margin-top:0.5rem;">
-          <button class="btn-primary" onclick="guardar(${p.id}, ${esNuevo})">Guardar en Servidor</button>
-          <button class="page-btn" onclick="document.getElementById('caja-form').style.display='none'">Cancelar</button>
+        <section class="image-manager" aria-labelledby="imagenes-titulo">
+          <h4 id="imagenes-titulo">Fotografías del producto</h4>
+          <p class="image-manager-help">JPG, PNG o WebP · hasta ${MAX_IMAGENES} fotos · recorte cuadrado y optimización automática.</p>
+          <div class="image-dropzone" id="image-dropzone">
+            <strong>Arrastra aquí tus imágenes</strong>
+            <span>o</span>
+            <button type="button" id="seleccionar-imagenes">Selecciona archivos</button>
+            <input id="input-imagenes" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+          </div>
+          <p id="image-upload-status" class="image-upload-status" role="status" aria-live="polite"></p>
+          <div id="image-previews" class="image-previews"></div>
+        </section>
+        <div style="display:flex;gap:0.8rem;margin-top:0.5rem;flex-wrap:wrap;">
+          <button id="guardar-producto" class="btn-primary" onclick="guardar(${p.id}, ${esNuevo})">Guardar en servidor</button>
+          <button id="cancelar-formulario" class="page-btn" onclick="document.getElementById('caja-form').style.display='none'">Cancelar</button>
         </div>
       `;
+      conectarGestorImagenes(box);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function renderizarImagenes() {
+      const previews = document.getElementById('image-previews');
+      if (!previews) return;
+      previews.innerHTML = imagenesProducto.map((imagen, indice) => `
+        <article class="image-preview-card ${indice === 0 ? 'is-primary' : ''}">
+          <img src="${escaparHTML(imagen)}" alt="Vista previa ${indice + 1}">
+          <div class="image-preview-meta">
+            <small>${indice === 0 ? 'Imagen principal' : `Imagen ${indice + 1}`}</small>
+            <div class="image-preview-actions">
+              <button type="button" data-image-action="left" data-index="${indice}" aria-label="Mover imagen a la izquierda" ${indice === 0 ? 'disabled' : ''}>←</button>
+              <button type="button" data-image-action="right" data-index="${indice}" aria-label="Mover imagen a la derecha" ${indice === imagenesProducto.length - 1 ? 'disabled' : ''}>→</button>
+              <button type="button" class="image-remove" data-image-action="remove" data-index="${indice}" aria-label="Quitar imagen">Quitar</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function mostrarEstadoImagen(mensaje, esError = false) {
+      const estado = document.getElementById('image-upload-status');
+      if (!estado) return;
+      estado.textContent = mensaje;
+      estado.classList.toggle('is-error', esError);
+    }
+
+    function leerArchivoComoDataURL(archivo) {
+      return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(lector.result);
+        lector.onerror = () => reject(new Error(`No se pudo leer ${archivo.name}.`));
+        lector.readAsDataURL(archivo);
+      });
+    }
+
+    function optimizarImagen(archivo) {
+      return new Promise(async (resolve, reject) => {
+        const permitidos = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!permitidos.includes(archivo.type)) {
+          reject(new Error(`${archivo.name}: usa JPG, PNG o WebP.`));
+          return;
+        }
+        if (archivo.size > 15 * 1024 * 1024) {
+          reject(new Error(`${archivo.name}: el archivo original supera 15 MB.`));
+          return;
+        }
+
+        try {
+          const origen = await leerArchivoComoDataURL(archivo);
+          const imagen = new Image();
+          imagen.onload = () => {
+            const lado = Math.min(imagen.naturalWidth, imagen.naturalHeight);
+            if (!lado) {
+              reject(new Error(`${archivo.name}: no se pudo procesar la imagen.`));
+              return;
+            }
+            const canvas = document.createElement('canvas');
+            const medida = Math.min(1000, lado);
+            canvas.width = medida;
+            canvas.height = medida;
+            try {
+              const contexto = canvas.getContext('2d');
+              if (!contexto) throw new Error('El navegador no pudo procesar la imagen.');
+              const x = (imagen.naturalWidth - lado) / 2;
+              const y = (imagen.naturalHeight - lado) / 2;
+              contexto.drawImage(imagen, x, y, lado, lado, 0, 0, medida, medida);
+              let optimizada = canvas.toDataURL('image/webp', 0.82);
+              if (!optimizada.startsWith('data:image/webp;')) {
+                optimizada = canvas.toDataURL('image/jpeg', 0.82);
+              }
+              const base64 = optimizada.split(',')[1];
+              const padding = base64.endsWith('==') ? 2 : (base64.endsWith('=') ? 1 : 0);
+              const bytes = Math.floor((base64.length * 3) / 4) - padding;
+              if (bytes > MAX_IMAGEN_BYTES) {
+                reject(new Error(`${archivo.name}: la imagen optimizada supera 4 MB.`));
+                return;
+              }
+              resolve(optimizada);
+            } catch (error) {
+              reject(error);
+            }
+          };
+          imagen.onerror = () => reject(new Error(`${archivo.name}: archivo de imagen no válido.`));
+          imagen.src = origen;
+        } catch (error) {
+          reject(error);
+        }
+      });
+    }
+
+    async function agregarImagenes(archivos) {
+      if (procesandoImagenes) {
+        mostrarEstadoImagen('Espera a que termine el procesamiento actual.', true);
+        return;
+      }
+      const seleccion = Array.from(archivos);
+      const cupos = MAX_IMAGENES - imagenesProducto.length;
+      if (cupos <= 0) {
+        mostrarEstadoImagen(`El máximo permitido es ${MAX_IMAGENES} imágenes.`, true);
+        return;
+      }
+      const paraProcesar = seleccion.slice(0, cupos);
+      procesandoImagenes = true;
+      const botonSeleccion = document.getElementById('seleccionar-imagenes');
+      const input = document.getElementById('input-imagenes');
+      const botonGuardar = document.getElementById('guardar-producto');
+      const botonCancelar = document.getElementById('cancelar-formulario');
+      botonSeleccion.disabled = true;
+      input.disabled = true;
+      botonGuardar.disabled = true;
+      botonCancelar.disabled = true;
+      if (seleccion.length > cupos) {
+        mostrarEstadoImagen(`Solo se agregarán ${cupos} imágenes para respetar el máximo de ${MAX_IMAGENES}.`);
+      } else {
+        mostrarEstadoImagen('Optimizando imágenes…');
+      }
+      const errores = [];
+      for (const archivo of paraProcesar) {
+        try {
+          imagenesProducto.push(await optimizarImagen(archivo));
+        } catch (error) {
+          errores.push(error.message || 'No se pudo procesar una imagen.');
+        }
+      }
+      renderizarImagenes();
+      procesandoImagenes = false;
+      botonSeleccion.disabled = false;
+      input.disabled = false;
+      botonGuardar.disabled = false;
+      botonCancelar.disabled = false;
+      const resumen = `${imagenesProducto.length} de ${MAX_IMAGENES} imágenes listas.`;
+      mostrarEstadoImagen(errores.length ? `${resumen} ${errores.join(' ')}` : resumen, errores.length > 0);
+    }
+
+    function conectarGestorImagenes(box) {
+      const input = box.querySelector('#input-imagenes');
+      const dropzone = box.querySelector('#image-dropzone');
+      box.querySelector('#seleccionar-imagenes').addEventListener('click', () => input.click());
+      input.addEventListener('change', async () => {
+        await agregarImagenes(input.files);
+        input.value = '';
+      });
+      dropzone.addEventListener('dragover', event => {
+        event.preventDefault();
+        dropzone.classList.add('is-dragging');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragging'));
+      dropzone.addEventListener('drop', async event => {
+        event.preventDefault();
+        dropzone.classList.remove('is-dragging');
+        await agregarImagenes(event.dataTransfer.files);
+      });
+      box.querySelector('#image-previews').addEventListener('click', event => {
+        const boton = event.target.closest('[data-image-action]');
+        if (!boton) return;
+        const indice = Number(boton.dataset.index);
+        const accion = boton.dataset.imageAction;
+        if (accion === 'remove') imagenesProducto.splice(indice, 1);
+        if (accion === 'left' && indice > 0) {
+          [imagenesProducto[indice - 1], imagenesProducto[indice]] = [imagenesProducto[indice], imagenesProducto[indice - 1]];
+        }
+        if (accion === 'right' && indice < imagenesProducto.length - 1) {
+          [imagenesProducto[indice], imagenesProducto[indice + 1]] = [imagenesProducto[indice + 1], imagenesProducto[indice]];
+        }
+        renderizarImagenes();
+        mostrarEstadoImagen(`${imagenesProducto.length} de ${MAX_IMAGENES} imágenes.`);
+      });
+      renderizarImagenes();
+    }
+
     function editar(id) {
+      if (procesandoImagenes) return;
       const p = PRODUCTOS.find(x => x.id === id);
       if (p) abrirFormulario(p);
     }
 
     async function guardar(id, esNuevo) {
+      if (procesandoImagenes) {
+        alert('Espera a que termine el procesamiento de las imágenes.');
+        return;
+      }
       const producto = {
         id,
         codigo: document.getElementById('f-cod').value.trim(),
@@ -244,7 +472,8 @@
         unidad: 'UND',
         precio: parseFloat(document.getElementById('f-pre').value) || 0,
         stock: parseInt(document.getElementById('f-stk').value) || 0,
-        destacado: true
+        destacado: true,
+        images: imagenesProducto
       };
       if (!producto.nombre) return alert('Ingresa el nombre del producto');
 
@@ -255,7 +484,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ producto, esNuevo })
         });
-        await revisarRespuestaAdmin(res);
+        const data = await revisarRespuestaAdmin(res);
+        producto.images = data.images || [];
+        if (producto.images.length) producto.img = producto.images[0];
+        else delete producto.img;
       } catch (e) {
         alert(e.message || 'No se pudo guardar el producto.');
         return;
