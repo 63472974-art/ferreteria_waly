@@ -3,140 +3,83 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ventas a Empresas y Contratistas | Ferretería Waly</title>
+  <meta name="theme-color" content="#102a43">
+  <title>Servicios y ventas corporativas | Logística Waly</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
   <div class="top-bar">
-    <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m. | Facturación Electrónica</span>
-    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+    <span>Atención corporativa | Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
+    <a href="https://wa.me/51929696181" target="_blank" rel="noopener noreferrer">WhatsApp: +51 929 696 181</a>
   </div>
-
   <header class="main-header">
-    <div class="logo">
-      <a href="index.html">
-        <span class="logo-icon">W</span>
-        <span>Ferretería <strong>Waly</strong></span>
-      </a>
-    </div>
-
-    <form class="search-bar" action="catalogo.html" method="GET">
-      <input type="text" name="q" placeholder="Buscar productos por mayor...">
-      <button type="submit">Buscar</button>
+    <div class="logo"><a href="index.html" aria-label="Logística Waly, inicio"><img class="logo-image" src="img/logo-waly-transparent-256.png" alt="Logística Waly"></a></div>
+    <form class="search-bar" action="catalogo.html" method="GET" role="search">
+      <input type="search" name="q" aria-label="Buscar productos" placeholder="Buscar productos..."><button type="submit">Buscar</button>
     </form>
-
-    <nav class="main-nav">
-      <ul>
-        <li><a href="index.html">Inicio</a></li>
-        <li><a href="catalogo.html">Catálogo</a></li>
-        <li><a href="empresas.html" class="active">Empresas</a></li>
-        <li><a href="nosotros.html">Nosotros</a></li>
-        <li><a href="contacto.html">Contacto</a></li>
-        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
-      </ul>
-    </nav>
+    <nav class="main-nav" aria-label="Navegación principal"><ul>
+      <li><a href="index.html">Inicio</a></li><li><a href="nosotros.html">Nosotros</a></li>
+      <li><a href="catalogo.html">Productos</a></li><li><a href="empresas.html" class="active">Servicios</a></li>
+      <li><a href="contacto.html">Contacto</a></li><li><button type="button" class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
+    </ul></nav>
   </header>
 
-  <section class="hero" style="padding: 4rem 5%;">
-    <div class="hero-content">
-      <span class="hero-tag">ATENCIÓN CORPORATIVA Y OBRAS</span>
-      <h1>Abastecimiento integral para constructoras y contratistas</h1>
-      <p>Precios escalonados por volumen, emisión inmediata de factura electrónica y despacho directo a tu obra.</p>
-    </div>
-  </section>
-
-  <section style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:2.5rem; align-items:start;">
-    <div>
-      <div class="section-header" style="margin-bottom:1.5rem;">
-        <div>
-          <h2>Beneficios para Empresas</h2>
-          <p>Soluciones diseñadas para optimizar el presupuesto de tu proyecto</p>
+  <main>
+    <section class="page-intro">
+      <span class="eyebrow">Atención corporativa</span>
+      <h1>Abastecimiento para empresas y obras</h1>
+      <p>Cuéntanos qué necesitas. Preparamos una cotización para los productos y materiales de tu proyecto.</p>
+      <a href="#cotizar" class="btn-primary" style="margin-top:1.2rem;">Solicitar cotización</a>
+    </section>
+    <section>
+      <div class="section-header">
+        <div><span class="section-kicker">Soluciones comerciales</span><h2>Servicios para cada requerimiento</h2><p>Atención para constructoras, contratistas, negocios y clientes particulares.</p></div>
+      </div>
+      <div class="service-grid">
+        <article class="form-box"><span class="service-icon" aria-hidden="true">01</span><h3>Venta al por mayor</h3><p>Consulta precios por volumen para tus compras de acero, cemento, tuberías, cables, pinturas y herramientas.</p></article>
+        <article class="form-box"><span class="service-icon" aria-hidden="true">02</span><h3>Venta al por menor</h3><p>Compra los productos que necesitas para tu hogar, taller, obra o mantenimiento.</p></article>
+        <article class="form-box"><span class="service-icon" aria-hidden="true">03</span><h3>Distribución de productos</h3><p>Coordinamos el despacho de materiales a tu obra o negocio.</p></article>
+        <article class="form-box"><span class="service-icon" aria-hidden="true">04</span><h3>Asesoría y atención</h3><p>Te ayudamos a consultar disponibilidad, elegir productos y organizar tus pedidos.</p></article>
+      </div>
+    </section>
+    <section class="contact-layout">
+      <div>
+        <span class="section-kicker">Atención empresarial</span>
+        <h2 style="margin:.4rem 0 1.2rem;color:var(--dark);">Acompañamos tus compras</h2>
+        <div class="contact-info">
+          <div class="contact-detail"><strong>Cotizaciones por volumen</strong><span>Comparte tu lista de materiales para preparar una propuesta.</span></div>
+          <div class="contact-detail"><strong>Facturación electrónica</strong><span>Atención y facturación para requerimientos comerciales.</span></div>
+          <div class="contact-detail"><strong>Despacho coordinado</strong><span>Consulta opciones de entrega para tu proyecto.</span></div>
         </div>
       </div>
-
-      <div style="display:grid; gap:1.2rem;">
-        <div class="form-box" style="border-left: 4px solid var(--primary);">
-          <h3 style="margin-bottom:0.4rem;">Precios Mayoristas por Volumen</h3>
-          <p style="color:var(--text-muted); font-size:0.95rem;">Tarifas preferenciales en acero corrugado, cemento, tuberías Pavco, cables Indeco, pinturas y herramientas eléctricas.</p>
-        </div>
-
-        <div class="form-box" style="border-left: 4px solid var(--primary);">
-          <h3 style="margin-bottom:0.4rem;">Facturación Electrónica Inmediata</h3>
-          <p style="color:var(--text-muted); font-size:0.95rem;">Emitimos factura al instante con validación SUNAT y cotizaciones formales en PDF para tus requerimientos.</p>
-        </div>
-
-        <div class="form-box" style="border-left: 4px solid var(--primary);">
-          <h3 style="margin-bottom:0.4rem;">Logística Directa a Obra</h3>
-          <p style="color:var(--text-muted); font-size:0.95rem;">Coordinamos la entrega de materiales directamente en el almacén de tu construcción para evitar retrasos.</p>
-        </div>
+      <div class="form-box" id="cotizar">
+        <h2 style="margin-bottom:.4rem;">Solicitar cotización por mayor</h2>
+        <p style="color:var(--text-muted);font-size:.92rem;margin-bottom:1.4rem;">Completa tus datos y enviaremos la solicitud a nuestro equipo por WhatsApp.</p>
+        <form id="form-empresas">
+          <div class="form-group"><label for="emp-nombre">Razón social / empresa</label><input type="text" id="emp-nombre" required placeholder="Nombre de la empresa"></div>
+          <div class="form-group"><label for="emp-ruc">RUC</label><input type="text" id="emp-ruc" required maxlength="11" inputmode="numeric" placeholder="RUC"></div>
+          <div class="form-group"><label for="emp-contacto">Persona de contacto y teléfono</label><input type="text" id="emp-contacto" required placeholder="Nombre y número de contacto"></div>
+          <div class="form-group"><label for="emp-lista">Lista de materiales requeridos</label><textarea id="emp-lista" rows="5" required placeholder="Indica productos, cantidades o características"></textarea></div>
+          <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">Enviar solicitud por WhatsApp</button>
+        </form>
       </div>
-    </div>
-
-    <div class="form-box">
-      <h2 style="margin-bottom:0.4rem;">Solicitar Cotización por Mayor</h2>
-      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Completa tus datos y envía tu lista directamente a nuestro asesor corporativo.</p>
-      
-      <form id="form-empresas">
-        <div class="form-group">
-          <label>Razón Social / Empresa</label>
-          <input type="text" id="emp-nombre" required placeholder="Ej. Constructora Los Andes S.A.C.">
-        </div>
-        <div class="form-group">
-          <label>RUC</label>
-          <input type="text" id="emp-ruc" required maxlength="11" placeholder="20XXXXXXXXX">
-        </div>
-        <div class="form-group">
-          <label>Persona de Contacto y Teléfono</label>
-          <input type="text" id="emp-contacto" required placeholder="Ing. Carlos Pérez - 999 888 777">
-        </div>
-        <div class="form-group">
-          <label>Lista de Materiales Requeridos</label>
-          <textarea id="emp-lista" rows="5" required placeholder="Ej. 50 bolsas de cemento, 20 tubos PVC 1/2, 3 amoladoras Truper..."></textarea>
-        </div>
-        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Enviar Solicitud por WhatsApp</button>
-      </form>
-    </div>
-  </section>
-
+    </section>
+  </main>
   <footer class="main-footer">
-    <div class="footer-col">
-      <h4>Ferretería Waly</h4>
-      <p>Av. Principal 123, Ciudad.</p>
-      <p style="margin-top:0.5rem;">WhatsApp: +51 929 696 181</p>
-    </div>
-    <div class="footer-col">
-      <h4>Enlaces Rápidos</h4>
-      <ul>
-        <li><a href="catalogo.html">Catálogo Completo</a></li>
-        <li><a href="empresas.html">Ventas Corporativas</a></li>
-        <li><a href="nosotros.html">Sobre Nosotros</a></li>
-        <li><a href="contacto.html">Contacto</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Métodos de Pago</h4>
-      <p>Efectivo, Transferencias Bancarias, Yape, Plin y Tarjetas.</p>
-    </div>
+    <div class="footer-col"><h4>Logística Waly</h4><p>Abastecimiento y distribución para empresas, obras y hogares.</p><p style="margin-top:.6rem;">WhatsApp: +51 929 696 181</p></div>
+    <div class="footer-col"><h4>Explora</h4><ul><li><a href="catalogo.html">Catálogo</a></li><li><a href="nosotros.html">Nosotros</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
+    <div class="footer-col"><h4>Atención</h4><p>Lunes a sábado de 7:30 a.m. a 6:30 p.m.</p><p style="margin-top:.6rem;">Efectivo, transferencias, Yape, Plin y tarjetas.</p></div>
   </footer>
-
-  <script src="js/catalogo.js"></script>
   <script src="js/app.js"></script>
   <script>
-    document.getElementById('form-empresas').addEventListener('submit', (e) => {
-      e.preventDefault();
+    document.getElementById('form-empresas').addEventListener('submit', event => {
+      event.preventDefault();
       const empresa = document.getElementById('emp-nombre').value;
       const ruc = document.getElementById('emp-ruc').value;
       const contacto = document.getElementById('emp-contacto').value;
       const lista = document.getElementById('emp-lista').value;
-
-      const msg = `*COTIZACIÓN CORPORATIVA - FERRETERÍA WALY*\n\n` +
-                  `*Empresa:* ${empresa}\n` +
-                  `*RUC:* ${ruc}\n` +
-                  `*Contacto:* ${contacto}\n\n` +
-                  `*Requerimiento:*\n${lista}`;
-
-      window.open(`https://wa.me/51929696181?text=${encodeURIComponent(msg)}`, '_blank');
+      const mensaje = `*COTIZACIÓN CORPORATIVA - LOGÍSTICA WALY*\n\n*Empresa:* ${empresa}\n*RUC:* ${ruc}\n*Contacto:* ${contacto}\n\n*Requerimiento:*\n${lista}`;
+      window.open(`https://wa.me/51929696181?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener,noreferrer');
     });
   </script>
 </body>

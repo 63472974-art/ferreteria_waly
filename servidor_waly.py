@@ -1,4 +1,5 @@
 import http.server
+import ipaddress
 import socketserver
 import json
 import base64
@@ -7,34 +8,19 @@ import hashlib
 import os
 import re
 import secrets
+import sqlite3
 import threading
 import time
+from contextlib import closing
 from datetime import datetime
 
-
-def cargar_entorno_local():
-    ruta_env = os.path.join(os.getcwd(), '.env')
-    if not os.path.isfile(ruta_env):
-        return
-    with open(ruta_env, 'r', encoding='utf-8') as archivo:
-        for linea in archivo:
-            linea = linea.strip()
-            if not linea or linea.startswith('#') or '=' not in linea:
-                continue
-            clave, valor = linea.split('=', 1)
-            clave = clave.strip()
-            valor = valor.strip().strip('"').strip("'")
-            if clave and clave not in os.environ:
-                os.environ[clave] = valor
-
-
-cargar_entorno_local()
 
 PORT = 8000
 os.makedirs('img', exist_ok=True)
 MAX_REQUEST_BYTES = 12 * 1024 * 1024
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
 MAX_PRODUCT_IMAGES = 8
+ADMIN_DATABASE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'waly_admin.sqlite3')
 
 # Caché en memoria para no leer/parsear el archivo gigante en cada clic
 CACHE_PRODUCTOS = None
@@ -82,6 +68,53 @@ def validar_password(password, usuario):
         return False
     _, hash_calculado = crear_hash_password(password, salt)
     return hmac.compare_digest(hash_calculado, hash_guardado)
+
+
+def inicializar_base_datos_admin():
+    carpeta = os.path.dirname(ADMIN_DATABASE_PATH)
+    if carpeta:
+        os.makedirs(carpeta, exist_ok=True)
+    with closing(sqlite3.connect(ADMIN_DATABASE_PATH, timeout=10)) as db:
+        db.execute(
+            'CREATE TABLE IF NOT EXISTS administrador ('
+            'id INTEGER PRIMARY KEY CHECK (id = 1), '
+            'username TEXT NOT NULL UNIQUE, '
+            'password_salt TEXT NOT NULL, '
+            'password_hash TEXT NOT NULL)'
+        )
+        db.commit()
+
+
+def obtener_administrador():
+    inicializar_base_datos_admin()
+    with closing(sqlite3.connect(ADMIN_DATABASE_PATH, timeout=10)) as db:
+        db.row_factory = sqlite3.Row
+        registro = db.execute(
+            'SELECT username, password_salt, password_hash '
+            'FROM administrador WHERE id = 1'
+        ).fetchone()
+        return dict(registro) if registro else None
+
+
+def crear_administrador(username, password):
+    salt, password_hash = crear_hash_password(password)
+    inicializar_base_datos_admin()
+    with closing(sqlite3.connect(ADMIN_DATABASE_PATH, timeout=10)) as db:
+        db.execute('BEGIN IMMEDIATE')
+        existe = db.execute(
+            'SELECT 1 FROM administrador WHERE id = 1'
+        ).fetchone()
+        if existe:
+            db.rollback()
+            return False
+        db.execute(
+            'INSERT INTO administrador (id, username, password_salt, password_hash) '
+            'VALUES (1, ?, ?, ?)',
+            (username, salt, password_hash)
+        )
+        db.commit()
+        return True
+
 
 def leer_productos():
     global CACHE_PRODUCTOS
@@ -204,6 +237,21 @@ class WalyHandler(http.server.SimpleHTTPRequestHandler):
                 return False
             return True
 
+    def crear_sesion_admin(self):
+        token = secrets.token_urlsafe(32)
+        expires_at = time.time() + ADMIN_SESSION_SECONDS
+        with ADMIN_SESSIONS_LOCK:
+            for session_token, session_expiry in list(ADMIN_SESSIONS.items()):
+                if session_expiry <= time.time():
+                    del ADMIN_SESSIONS[session_token]
+            ADMIN_SESSIONS[token] = expires_at
+        return {
+            'Set-Cookie': (
+                f'{ADMIN_SESSION_COOKIE}={token}; Max-Age={ADMIN_SESSION_SECONDS}; '
+                'Path=/; HttpOnly; SameSite=Strict'
+            )
+        }
+
     def client_session_token(self):
         for cookie in self.headers.get('Cookie', '').split(';'):
             name, separator, value = cookie.strip().partition('=')
@@ -228,7 +276,10 @@ class WalyHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/api/admin/session':
-            self.send_json({'authenticated': self.admin_session_valid()})
+            self.send_json({
+                'authenticated': self.admin_session_valid(),
+                'setup_required': obtener_administrador() is None
+            })
             return
         if self.path == '/api/client/session':
             sesion = self.client_session()
@@ -266,38 +317,76 @@ class WalyHandler(http.server.SimpleHTTPRequestHandler):
         body = self.rfile.read(length).decode('utf-8')
         data = json.loads(body) if body else {}
 
-        if self.path == '/api/admin/login':
-            username_config = os.environ.get('WALY_ADMIN_USER', '')
-            password_config = os.environ.get('WALY_ADMIN_PASSWORD', '')
-            if not username_config or not password_config:
+        if self.path == '/api/admin/setup':
+            if not ipaddress.ip_address(self.client_address[0]).is_loopback:
                 self.send_json({
-                    'error': 'Configura WALY_ADMIN_USER y WALY_ADMIN_PASSWORD antes de iniciar el servidor.'
+                    'error': 'Por seguridad, crea el primer administrador desde este equipo.'
+                }, 403)
+                return
+
+            username = data.get('username', '')
+            password = data.get('password', '')
+            confirmacion = data.get('confirm_password', '')
+            if not all(isinstance(value, str) for value in (username, password, confirmacion)):
+                self.send_json({'error': 'Completa todos los campos correctamente.'}, 400)
+                return
+            username = username.strip()
+            if (len(username) < 3 or len(username) > 80 or
+                    not username.isprintable() or any(caracter.isspace() for caracter in username)):
+                self.send_json({
+                    'error': 'El usuario debe tener entre 3 y 80 caracteres y no incluir espacios.'
+                }, 400)
+                return
+            if len(password) < 12 or len(password) > 256:
+                self.send_json({
+                    'error': 'La contraseña debe tener entre 12 y 256 caracteres.'
+                }, 400)
+                return
+            if password != confirmacion:
+                self.send_json({'error': 'Las contraseñas no coinciden.'}, 400)
+                return
+            if not crear_administrador(username, password):
+                self.send_json({
+                    'error': 'El administrador ya está configurado. Recarga la página para ingresar.'
+                }, 409)
+                return
+
+            self.send_json(
+                {'ok': True},
+                status=201,
+                headers=self.crear_sesion_admin()
+            )
+            return
+
+        if self.path == '/api/admin/login':
+            administrador = obtener_administrador()
+            if not administrador:
+                self.send_json({
+                    'error': 'Aún no se ha creado un administrador.',
+                    'setup_required': True
                 }, 503)
                 return
 
             username = data.get('username', '')
             password = data.get('password', '')
-            if not isinstance(username, str) or not isinstance(password, str):
+            if (not isinstance(username, str) or not isinstance(password, str) or
+                    len(password) > 256):
                 self.send_json({'error': 'Usuario o contraseña incorrectos.'}, 401)
                 return
-            usuario_valido = hmac.compare_digest(username, username_config)
-            clave_valida = hmac.compare_digest(password, password_config)
+            username = username.strip()
+            if len(username) > 80:
+                self.send_json({'error': 'Usuario o contraseña incorrectos.'}, 401)
+                return
+            usuario_valido = hmac.compare_digest(
+                username.encode('utf-8'),
+                administrador['username'].encode('utf-8')
+            )
+            clave_valida = validar_password(password, administrador)
             if not (usuario_valido and clave_valida):
                 self.send_json({'error': 'Usuario o contraseña incorrectos.'}, 401)
                 return
 
-            token = secrets.token_urlsafe(32)
-            expires_at = time.time() + ADMIN_SESSION_SECONDS
-            with ADMIN_SESSIONS_LOCK:
-                for session_token, session_expiry in list(ADMIN_SESSIONS.items()):
-                    if session_expiry <= time.time():
-                        del ADMIN_SESSIONS[session_token]
-                ADMIN_SESSIONS[token] = expires_at
-            cookie = (
-                f'{ADMIN_SESSION_COOKIE}={token}; Max-Age={ADMIN_SESSION_SECONDS}; '
-                'Path=/; HttpOnly; SameSite=Strict'
-            )
-            self.send_json({'ok': True}, headers={'Set-Cookie': cookie})
+            self.send_json({'ok': True}, headers=self.crear_sesion_admin())
             return
 
         if self.path == '/api/admin/logout':
@@ -554,9 +643,8 @@ class WalyHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json({'ok': True, 'comprobante': comprobante})
 
 if __name__ == '__main__':
-    if not os.environ.get('WALY_ADMIN_USER') or not os.environ.get('WALY_ADMIN_PASSWORD'):
-        print("Configura WALY_ADMIN_USER y WALY_ADMIN_PASSWORD para habilitar el acceso de administrador.")
     print("Cargando catálogo en memoria...")
+    inicializar_base_datos_admin()
     prods = leer_productos()
     print(f"Listo ({len(prods)} productos). Servidor activo en: http://localhost:{PORT}")
     with ThreadedHTTPServer(("", PORT), WalyHandler) as httpd:

@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 ventas.json
 clientes.json
+waly_admin.sqlite3

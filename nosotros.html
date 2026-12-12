@@ -3,103 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sobre Nosotros | Ferretería Waly</title>
+  <meta name="theme-color" content="#102a43">
+  <title>Nosotros | Logística Waly</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
   <div class="top-bar">
     <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
-    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+    <a href="https://wa.me/51929696181" target="_blank" rel="noopener noreferrer">WhatsApp: +51 929 696 181</a>
   </div>
-
   <header class="main-header">
-    <div class="logo">
-      <a href="index.html">
-        <span class="logo-icon">W</span>
-        <span>Ferretería <strong>Waly</strong></span>
-      </a>
-    </div>
-
-    <form class="search-bar" action="catalogo.html" method="GET">
-      <input type="text" name="q" placeholder="Buscar productos...">
-      <button type="submit">Buscar</button>
+    <div class="logo"><a href="index.html" aria-label="Logística Waly, inicio"><img class="logo-image" src="img/logo-waly-transparent-256.png" alt="Logística Waly"></a></div>
+    <form class="search-bar" action="catalogo.html" method="GET" role="search">
+      <input type="search" name="q" aria-label="Buscar productos" placeholder="Buscar productos..."><button type="submit">Buscar</button>
     </form>
-
-    <nav class="main-nav">
-      <ul>
-        <li><a href="index.html">Inicio</a></li>
-        <li><a href="catalogo.html">Catálogo</a></li>
-        <li><a href="empresas.html">Empresas</a></li>
-        <li><a href="nosotros.html" class="active">Nosotros</a></li>
-        <li><a href="contacto.html">Contacto</a></li>
-        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
-      </ul>
-    </nav>
+    <nav class="main-nav" aria-label="Navegación principal"><ul>
+      <li><a href="index.html">Inicio</a></li><li><a href="nosotros.html" class="active">Nosotros</a></li>
+      <li><a href="catalogo.html">Productos</a></li><li><a href="empresas.html">Servicios</a></li>
+      <li><a href="contacto.html">Contacto</a></li><li><button type="button" class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
+    </ul></nav>
   </header>
 
-  <section style="max-width: 1100px; margin: 0 auto;">
-    <div class="section-header">
+  <main>
+    <section class="page-intro">
+      <span class="eyebrow">Conoce Logística Waly</span>
+      <h1>Un aliado para tus proyectos</h1>
+      <p>Compromiso, productos de calidad y atención cercana para empresas, profesionales y hogares.</p>
+    </section>
+    <section class="split-section">
       <div>
-        <h2>Sobre Ferretería Waly</h2>
-        <p>Compromiso, garantía y stock real para cada proyecto</p>
+        <span class="section-kicker">Quiénes somos</span>
+        <h2>Tu aliado en construcción y abastecimiento</h2>
+        <p>En <strong>Logística Waly</strong> nos especializamos en proveer herramientas, materiales de construcción, gasfitería, electricidad, pinturas y seguridad industrial, con más de <strong>2,970 productos en catálogo</strong> para maestros de obra, contratistas, empresas y hogares.</p>
+        <p>Trabajamos con marcas como <strong>Truper, Pavco, DeWalt, Indeco, Kamasa, Rotoplas, Vencedor y Chema</strong>, y brindamos asesoría para ayudarte a encontrar los productos adecuados para tus necesidades.</p>
+        <a href="catalogo.html" class="btn-primary" style="margin-top:1.25rem;">Explorar productos</a>
       </div>
-    </div>
-
-    <div class="form-box" style="margin-bottom:2rem; display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:2rem; align-items:center;">
-      <div>
-        <span class="marca">NUESTRA HISTORIA</span>
-        <h3 style="font-size:1.5rem; margin:0.5rem 0 1rem;">Tu aliado estratégico en construcción y ferretería</h3>
-        <p style="margin-bottom:1rem; color:var(--text);">
-          En <strong>Ferretería Waly</strong> nos especializamos en proveer herramientas, materiales de construcción, gasfitería, electricidad, pinturas y seguridad industrial con más de <strong>2,970 productos en catálogo</strong> para maestros de obra, contratistas, empresas y hogares.
-        </p>
-        <p style="color:var(--text);">
-          Trabajamos directamente con marcas líderes del mercado como <strong>Truper, Pavco, DeWalt, Indeco, Kamasa, Rotoplas, Vencedor y Chema</strong>, garantizando productos originales, precios competitivos y asesoría técnica honesta.
-        </p>
+      <img src="https://images.unsplash.com/photo-1581783898377-1c85bf937427?auto=format&fit=crop&w=1000&q=80" alt="Herramientas y materiales disponibles en Logística Waly" loading="lazy">
+    </section>
+    <section>
+      <div class="section-header">
+        <div><span class="section-kicker">Nuestro propósito</span><h2>Lo que nos guía</h2></div>
       </div>
-      <div>
-        <img src="https://images.unsplash.com/photo-1581783898377-1c85bf937427?auto=format&fit=crop&w=800&q=80" alt="Ferretería Waly" style="border-radius:10px; width:100%; height:280px; object-fit:cover;">
+      <div class="mission-grid">
+        <article class="form-box"><h3>Misión</h3><p>Brindar soluciones integrales en ferretería y construcción con atención rápida, stock permanente y precios justos.</p></article>
+        <article class="form-box"><h3>Visión</h3><p>Ser la ferretería referente de confianza para el sector construcción y el hogar en nuestra región.</p></article>
+        <article class="form-box"><h3>Compromiso</h3><p>Ofrecer garantía en nuestras herramientas y puntualidad en cada despacho a obra o domicilio.</p></article>
       </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1.5rem;">
-      <div class="form-box" style="border-top: 4px solid var(--primary);">
-        <h3 style="margin-bottom:0.5rem;">Misión</h3>
-        <p style="color:var(--text-muted); font-size:0.95rem;">Brindar soluciones integrales en ferretería y construcción con atención rápida, stock permanente y precios justos.</p>
-      </div>
-      <div class="form-box" style="border-top: 4px solid var(--primary);">
-        <h3 style="margin-bottom:0.5rem;">Visión</h3>
-        <p style="color:var(--text-muted); font-size:0.95rem;">Ser la ferretería referente de confianza para el sector construcción y el hogar en nuestra región.</p>
-      </div>
-      <div class="form-box" style="border-top: 4px solid var(--primary);">
-        <h3 style="margin-bottom:0.5rem;">Compromiso</h3>
-        <p style="color:var(--text-muted); font-size:0.95rem;">Garantía real en todas nuestras herramientas y puntualidad en cada despacho a obra o domicilio.</p>
-      </div>
-    </div>
-  </section>
-
+    </section>
+    <section class="servicios">
+      <article class="servicio-item"><h3>Confianza</h3><p>Atención transparente para que puedas cotizar y elegir con tranquilidad.</p></article>
+      <article class="servicio-item"><h3>Calidad</h3><p>Un catálogo con marcas y productos para las distintas etapas de tu proyecto.</p></article>
+      <article class="servicio-item"><h3>Eficiencia</h3><p>Coordinamos la atención y distribución para responder a tus requerimientos.</p></article>
+    </section>
+  </main>
   <footer class="main-footer">
-    <div class="footer-col">
-      <h4>Ferretería Waly</h4>
-      <p>Av. Principal 123, Ciudad.</p>
-      <p style="margin-top:0.5rem;">WhatsApp: +51 929 696 181</p>
-    </div>
-    <div class="footer-col">
-      <h4>Enlaces Rápidos</h4>
-      <ul>
-        <li><a href="catalogo.html">Catálogo Completo</a></li>
-        <li><a href="empresas.html">Ventas Corporativas</a></li>
-        <li><a href="nosotros.html">Sobre Nosotros</a></li>
-        <li><a href="contacto.html">Contacto</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Métodos de Pago</h4>
-      <p>Efectivo, Transferencias Bancarias, Yape, Plin y Tarjetas.</p>
-    </div>
+    <div class="footer-col"><h4>Logística Waly</h4><p>Herramientas, materiales y abastecimiento para tus proyectos.</p><p style="margin-top:.6rem;">WhatsApp: +51 929 696 181</p></div>
+    <div class="footer-col"><h4>Explora</h4><ul><li><a href="catalogo.html">Catálogo</a></li><li><a href="empresas.html">Servicios para empresas</a></li><li><a href="contacto.html">Contacto</a></li></ul></div>
+    <div class="footer-col"><h4>Atención</h4><p>Lunes a sábado de 7:30 a.m. a 6:30 p.m.</p><p style="margin-top:.6rem;">Efectivo, transferencias, Yape, Plin y tarjetas.</p></div>
   </footer>
-
-  <script src="js/catalogo.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -3,40 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo de Productos | Ferretería Waly</title>
+  <meta name="theme-color" content="#102a43">
+  <title>Productos | Logística Waly</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
   <div class="top-bar">
     <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
-    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+    <a href="https://wa.me/51929696181" target="_blank" rel="noopener noreferrer">Pedidos por WhatsApp: +51 929 696 181</a>
   </div>
 
   <header class="main-header">
     <div class="logo">
       <a href="index.html">
-        <span class="logo-icon">W</span>
-        <span>Ferretería <strong>Waly</strong></span>
+        <img class="logo-image" src="img/logo-waly-transparent-256.png" alt="Logística Waly">
       </a>
     </div>
     <form class="search-bar" onsubmit="event.preventDefault(); paginaActual=1; renderizarCatalogo();">
-      <input type="text" id="input-busqueda" placeholder="Filtrar por nombre, código o marca...">
+      <input type="search" id="input-busqueda" aria-label="Buscar productos por nombre, código o marca" placeholder="Filtrar por nombre, código o marca...">
       <button type="submit">Buscar</button>
     </form>
     <nav class="main-nav">
       <ul>
         <li><a href="index.html">Inicio</a></li>
-        <li><a href="catalogo.html" class="active">Catálogo</a></li>
-        <li><a href="empresas.html">Empresas</a></li>
         <li><a href="nosotros.html">Nosotros</a></li>
+        <li><a href="catalogo.html" class="active">Productos</a></li>
+        <li><a href="empresas.html">Servicios</a></li>
         <li><a href="contacto.html">Contacto</a></li>
-        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
+        <li><button type="button" class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
       </ul>
     </nav>
   </header>
 
-  <main class="catalogo-layout">
+  <main>
+    <section class="page-intro catalogo-intro">
+      <span class="eyebrow">Catálogo de productos</span>
+      <h1>Encuentra lo que necesitas</h1>
+      <p>Busca por nombre, código o marca, y filtra por categoría para consultar productos y cotizar.</p>
+    </section>
+    <div class="catalogo-layout">
     <aside class="filtros">
       <h3>Categorías</h3>
       <label><input type="radio" name="filtro-cat" value="todas" checked> Todas las categorías</label>
@@ -69,18 +75,19 @@
       <div class="grid-productos" id="contenedor-productos"></div>
       <div class="paginacion" id="paginacion"></div>
     </div>
+    </div>
   </main>
 
   <footer class="main-footer">
     <div class="footer-col">
-      <h4>Ferretería Waly</h4>
+      <h4>Logística Waly</h4>
       <p>WhatsApp: +51 929 696 181</p>
     </div>
     <div class="footer-col">
       <h4>Enlaces</h4>
       <ul>
         <li><a href="index.html">Inicio</a></li>
-        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="empresas.html">Servicios para empresas</a></li>
         <li><a href="contacto.html">Contacto</a></li>
       </ul>
     </div>

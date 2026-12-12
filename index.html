@@ -3,164 +3,183 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ferretería Waly | Herramientas y Materiales de Construcción</title>
+  <meta name="theme-color" content="#102a43">
+  <meta name="description" content="Logística Waly: herramientas, materiales de construcción y abastecimiento para empresas y hogares. Cotiza por WhatsApp.">
+  <title>Logística Waly | Distribución y abastecimiento</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
   <div class="top-bar">
     <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m. | Despacho directo a obra</span>
-    <a href="https://wa.me/51929696181" target="_blank">Ventas WhatsApp: +51 929 696 181</a>
+    <a href="https://wa.me/51929696181" target="_blank" rel="noopener noreferrer">WhatsApp: +51 929 696 181</a>
   </div>
 
   <header class="main-header">
     <div class="logo">
-      <a href="index.html">
-        <span class="logo-icon">W</span>
-        <span>Ferretería <strong>Waly</strong></span>
+      <a href="index.html" aria-label="Logística Waly, inicio">
+        <img class="logo-image" src="img/logo-waly-transparent-256.png" alt="Logística Waly">
       </a>
     </div>
-
-    <form class="search-bar" action="catalogo.html" method="GET">
-      <input type="text" name="q" placeholder="Busca entre más de 2,900 productos (ej. Truper, Pavco, taladro...)">
+    <form class="search-bar" action="catalogo.html" method="GET" role="search">
+      <input type="search" name="q" aria-label="Buscar productos" placeholder="Busca herramientas, materiales y más...">
       <button type="submit">Buscar</button>
     </form>
-
-    <nav class="main-nav">
+    <nav class="main-nav" aria-label="Navegación principal">
       <ul>
         <li><a href="index.html" class="active">Inicio</a></li>
-        <li><a href="catalogo.html">Catálogo</a></li>
-        <li><a href="empresas.html">Empresas</a></li>
         <li><a href="nosotros.html">Nosotros</a></li>
+        <li><a href="catalogo.html">Productos</a></li>
+        <li><a href="empresas.html">Servicios</a></li>
         <li><a href="contacto.html">Contacto</a></li>
         <li><button type="button" class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
       </ul>
     </nav>
   </header>
 
-  <section class="hero">
-    <div class="hero-content">
-      <span class="hero-tag">+2,970 PRODUCTOS EN STOCK REAL</span>
-      <h1>Todo para tu obra, taller y remodelación en un solo lugar</h1>
-      <p>Stock permanente en herramientas eléctricas, gasfitería Pavco, pinturas, cables Indeco y acero con entrega rápida.</p>
-      <div class="hero-actions">
-        <a href="catalogo.html" class="btn-primary">Explorar Catálogo Completo</a>
-        <a href="empresas.html" class="btn-secondary">Cotización para Empresas</a>
+  <main>
+    <section class="hero hero--home">
+      <div class="hero-content">
+        <span class="hero-tag">ABASTECIMIENTO PARA CADA PROYECTO</span>
+        <h1>Soluciones en logística, distribución y abastecimiento</h1>
+        <p>Proveemos productos al por mayor y menor, ofreciendo calidad, confianza y atención personalizada.</p>
+        <div class="hero-actions">
+          <a href="catalogo.html" class="btn-primary">Ver productos</a>
+          <a href="empresas.html" class="btn-secondary">Solicitar cotización</a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section>
-    <div class="section-header">
-      <div>
-        <h2>Compra por Departamento</h2>
-        <p>Selecciona una especialidad para filtrar nuestro inventario</p>
+    <section class="advantages-section" aria-label="Ventajas de Logística Waly">
+      <div class="service-grid">
+        <article class="form-box">
+          <span class="service-icon" aria-hidden="true">01</span>
+          <h3>Amplio catálogo</h3>
+          <p>Explora nuestro catálogo de herramientas y materiales para obra, taller y hogar.</p>
+        </article>
+        <article class="form-box">
+          <span class="service-icon" aria-hidden="true">02</span>
+          <h3>Atención cercana</h3>
+          <p>Te ayudamos a consultar disponibilidad y preparar una cotización a tu medida.</p>
+        </article>
+        <article class="form-box">
+          <span class="service-icon" aria-hidden="true">03</span>
+          <h3>Opciones mayoristas</h3>
+          <p>Atendemos requerimientos de empresas, contratistas y clientes minoristas.</p>
+        </article>
       </div>
-      <a href="catalogo.html" style="color:var(--primary-dark); font-weight:700;">Ver todo el catálogo →</a>
-    </div>
+    </section>
 
-    <div class="grid-categorias">
-      <a href="catalogo.html?cat=electricas" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=400&q=75" alt="Eléctricas" loading="lazy">
-        <span>Herramientas Eléctricas</span>
-        <small>Amoladoras, discos y brocas</small>
-      </a>
-      <a href="catalogo.html?cat=manuales" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=400&q=75" alt="Manuales" loading="lazy">
-        <span>Herramientas Manuales</span>
-        <small>Alicates, winchas y combas</small>
-      </a>
-      <a href="catalogo.html?cat=plomeria" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=400&q=75" alt="Plomería" loading="lazy">
-        <span>Gasfitería y Tubos</span>
-        <small>PVC, válvulas y tanques</small>
-      </a>
-      <a href="catalogo.html?cat=electricidad" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=400&q=75" alt="Electricidad" loading="lazy">
-        <span>Material Eléctrico</span>
-        <small>Cables Indeco, LED y cintas</small>
-      </a>
-      <a href="catalogo.html?cat=pinturas" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=400&q=75" alt="Pinturas" loading="lazy">
-        <span>Pinturas y Acabados</span>
-        <small>Látex, esmaltes y barnices</small>
-      </a>
-      <a href="catalogo.html?cat=construccion" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=75" alt="Construcción" loading="lazy">
-        <span>Construcción y Acero</span>
-        <small>Cemento, fierro y mallas</small>
-      </a>
-      <a href="catalogo.html?cat=seguridad" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=400&q=75" alt="Seguridad" loading="lazy">
-        <span>Seguridad Industrial</span>
-        <small>Cascos, arneses y guantes</small>
-      </a>
-      <a href="catalogo.html?cat=cerrajeria" class="card-cat">
-        <img src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=400&q=75" alt="Cerrajería" loading="lazy">
-        <span>Cerrajería y Fijaciones</span>
-        <small>Candados, bisagras y pernos</small>
-      </a>
-    </div>
-  </section>
-
-  <section style="background:var(--white); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
-    <div class="section-header">
-      <div>
-        <h2>Productos Destacados</h2>
-        <p>Los artículos más solicitados por maestros de obra y contratistas</p>
+    <section class="categories-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Explora el catálogo</span>
+          <h2>Compra por categoría</h2>
+          <p>Encuentra lo que necesitas para tu proyecto.</p>
+        </div>
+        <a href="catalogo.html" class="btn-primary">Ver catálogo completo</a>
       </div>
-      <a href="catalogo.html" class="btn-primary" id="btn-ver-todos">Ver todo el catálogo</a>
-    </div>
-    <div class="grid-productos" id="grid-destacados"></div>
-  </section>
+      <div class="grid-categorias">
+        <a href="catalogo.html?cat=electricas" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=480&q=75" alt="Herramientas eléctricas" loading="lazy">
+          <span>Herramientas Eléctricas</span><small>Amoladoras, discos y brocas</small>
+        </a>
+        <a href="catalogo.html?cat=manuales" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1581147036324-c17ac41dfa6c?auto=format&fit=crop&w=480&q=75" alt="Herramientas manuales" loading="lazy">
+          <span>Herramientas Manuales</span><small>Alicates, winchas y combas</small>
+        </a>
+        <a href="catalogo.html?cat=plomeria" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1542013936693-884638332954?auto=format&fit=crop&w=480&q=75" alt="Tuberías y gasfitería" loading="lazy">
+          <span>Gasfitería y Tubos</span><small>PVC, válvulas y tanques</small>
+        </a>
+        <a href="catalogo.html?cat=electricidad" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=480&q=75" alt="Material eléctrico" loading="lazy">
+          <span>Material Eléctrico</span><small>Cables, iluminación y accesorios</small>
+        </a>
+        <a href="catalogo.html?cat=pinturas" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=480&q=75" alt="Pinturas y acabados" loading="lazy">
+          <span>Pinturas y Acabados</span><small>Látex, esmaltes y barnices</small>
+        </a>
+        <a href="catalogo.html?cat=construccion" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=480&q=75" alt="Materiales de construcción" loading="lazy">
+          <span>Construcción y Acero</span><small>Cemento, fierro y mallas</small>
+        </a>
+        <a href="catalogo.html?cat=seguridad" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=480&q=75" alt="Seguridad industrial" loading="lazy">
+          <span>Seguridad Industrial</span><small>Cascos, arneses y guantes</small>
+        </a>
+        <a href="catalogo.html?cat=cerrajeria" class="card-cat">
+          <img src="https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=480&q=75" alt="Cerrajería y fijaciones" loading="lazy">
+          <span>Cerrajería y Fijaciones</span><small>Candados, bisagras y pernos</small>
+        </a>
+      </div>
+    </section>
 
-  <section class="servicios">
-    <div class="servicio-item">
-      <h3>Despacho Programado a Obra</h3>
-      <p>Llevamos tus materiales pesados directamente hasta la puerta de tu construcción con puntualidad.</p>
-    </div>
-    <div class="servicio-item">
-      <h3>Asesoría Técnica Especializada</h3>
-      <p>Te ayudamos a calcular metrados, elegir tuberías, calibres eléctricos y herramientas exactas.</p>
-    </div>
-    <div class="servicio-item">
-      <h3>Facturación y Precios por Mayor</h3>
-      <p>Atención preferencial a constructoras, municipalidades y contratistas con comprobante electrónico.</p>
-    </div>
-  </section>
+    <section class="featured-products-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Selección Waly</span>
+          <h2>Productos destacados</h2>
+          <p>Artículos para tus proyectos de construcción y mantenimiento.</p>
+        </div>
+        <a href="catalogo.html" class="btn-primary" id="btn-ver-todos">Ver catálogo</a>
+      </div>
+      <div class="grid-productos" id="grid-destacados"></div>
+    </section>
 
-  <section style="text-align:center;">
-    <h2>Marcas Líderes que Distribuimos</h2>
-    <div class="marcas-grid">
-      <span class="marca-badge">TRUPER</span>
-      <span class="marca-badge">PAVCO</span>
-      <span class="marca-badge">DEWALT</span>
-      <span class="marca-badge">INDECO</span>
-      <span class="marca-badge">KAMASA</span>
-      <span class="marca-badge">ROTOPLAS</span>
-      <span class="marca-badge">VENCEDOR</span>
-      <span class="marca-badge">CHEMA</span>
-    </div>
-  </section>
+    <section class="servicios" aria-label="Servicios">
+      <article class="servicio-item">
+        <h3>Venta al por mayor</h3>
+        <p>Consulta precios por volumen para abastecer tu empresa, obra o negocio.</p>
+      </article>
+      <article class="servicio-item">
+        <h3>Venta al por menor</h3>
+        <p>Encuentra productos para el hogar, el taller y proyectos particulares.</p>
+      </article>
+      <article class="servicio-item">
+        <h3>Distribución y despacho</h3>
+        <p>Coordinamos el despacho de materiales para tu obra y requerimientos comerciales.</p>
+      </article>
+      <article class="servicio-item">
+        <h3>Atención personalizada</h3>
+        <p>Solicita orientación, disponibilidad o una cotización a nuestro equipo.</p>
+      </article>
+    </section>
+
+    <section class="brands-section">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">Marcas disponibles</span>
+          <h2>Marcas que distribuimos</h2>
+        </div>
+      </div>
+      <div class="marcas-grid">
+        <span class="marca-badge">TRUPER</span><span class="marca-badge">PAVCO</span>
+        <span class="marca-badge">DEWALT</span><span class="marca-badge">INDECO</span>
+        <span class="marca-badge">KAMASA</span><span class="marca-badge">ROTOPLAS</span>
+        <span class="marca-badge">VENCEDOR</span><span class="marca-badge">CHEMA</span>
+      </div>
+    </section>
+  </main>
 
   <footer class="main-footer">
     <div class="footer-col">
-      <h4>Ferretería Waly</h4>
-      <p>Tu socio confiable en herramientas y materiales de construcción.</p>
-      <p style="margin-top:0.5rem;">WhatsApp: +51 929 696 181</p>
+      <h4>Logística Waly</h4>
+      <p>Tu aliado en herramientas, materiales y abastecimiento.</p>
+      <p style="margin-top:.6rem;">WhatsApp: +51 929 696 181</p>
     </div>
     <div class="footer-col">
-      <h4>Navegación</h4>
+      <h4>Explora</h4>
       <ul>
-        <li><a href="catalogo.html">Catálogo Completo</a></li>
-        <li><a href="empresas.html">Ventas Corporativas</a></li>
-        <li><a href="nosotros.html">Sobre Nosotros</a></li>
-        <li><a href="contacto.html">Ubicación y Contacto</a></li>
+        <li><a href="catalogo.html">Catálogo de productos</a></li>
+        <li><a href="empresas.html">Servicios para empresas</a></li>
+        <li><a href="nosotros.html">Sobre nosotros</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
       </ul>
     </div>
     <div class="footer-col">
-      <h4>Medios de Pago</h4>
-      <p>Efectivo, Transferencias Bancarias, Yape, Plin y todas las Tarjetas.</p>
+      <h4>Medios de pago</h4>
+      <p>Efectivo, transferencias bancarias, Yape, Plin y tarjetas.</p>
+      <p style="margin-top:.6rem;">Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</p>
     </div>
   </footer>
 
@@ -172,7 +191,7 @@
       const btnTodos = document.getElementById('btn-ver-todos');
 
       if (typeof PRODUCTOS === 'undefined' || !Array.isArray(PRODUCTOS) || PRODUCTOS.length === 0) {
-        cont.innerHTML = '<p style="color:var(--text-muted);">No hay productos cargados en js/catalogo.js.</p>';
+        cont.innerHTML = '<p style="color:var(--text-muted);">No hay productos cargados en el catálogo.</p>';
         return;
       }
 
@@ -196,7 +215,7 @@
               <span class="precio">S/ ${Number(p.precio).toFixed(2)}</span>
               <span class="unidad-tag">${p.unidad}</span>
             </div>
-            <button type="button" class="btn-agregar" onclick="agregarAlCarrito(${p.id})">+ Agregar a cotización</button>
+            <button type="button" class="btn-agregar" onclick="agregarAlCarrito(${p.id})">Agregar a cotización</button>
           </div>
         </article>
       `).join('');

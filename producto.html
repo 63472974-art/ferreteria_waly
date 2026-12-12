@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Detalle de Producto | Ferretería Waly</title>
+  <meta name="theme-color" content="#102a43">
+  <title>Producto | Logística Waly</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
   <div class="top-bar">
     <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
-    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+    <a href="https://wa.me/51929696181" target="_blank" rel="noopener noreferrer">Pedidos por WhatsApp: +51 929 696 181</a>
   </div>
 
   <header class="main-header">
     <div class="logo">
       <a href="index.html">
-        <span class="logo-icon">W</span>
-        <span>Ferretería <strong>Waly</strong></span>
+        <img class="logo-image" src="img/logo-waly-transparent-256.png" alt="Logística Waly">
       </a>
     </div>
     <form class="search-bar" action="catalogo.html" method="GET">
@@ -27,31 +27,30 @@
     <nav class="main-nav">
       <ul>
         <li><a href="index.html">Inicio</a></li>
-        <li><a href="catalogo.html" class="active">Catálogo</a></li>
-        <li><a href="empresas.html">Empresas</a></li>
         <li><a href="nosotros.html">Nosotros</a></li>
+        <li><a href="catalogo.html" class="active">Productos</a></li>
+        <li><a href="empresas.html">Servicios</a></li>
         <li><a href="contacto.html">Contacto</a></li>
-        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
+        <li><button type="button" class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
       </ul>
     </nav>
   </header>
 
   <main style="padding: 2.5rem 5%; max-width: 1200px; margin: 0 auto;">
-    <a href="catalogo.html" style="color: var(--primary-dark); font-weight: 700;">← Volver al catálogo</a>
+    <a href="catalogo.html" style="color: var(--primary-dark); font-weight: 700;">← Volver a productos</a>
     <div id="detalle-producto" class="form-box product-detail" style="margin-top:1.2rem;"></div>
   </main>
 
   <footer class="main-footer">
     <div class="footer-col">
-      <h4>Ferretería Waly</h4>
-      <p>Av. Principal 123, Ciudad.</p>
+      <h4>Logística Waly</h4>
       <p style="margin-top:0.5rem;">WhatsApp: +51 929 696 181</p>
     </div>
     <div class="footer-col">
       <h4>Enlaces Rápidos</h4>
       <ul>
         <li><a href="catalogo.html">Catálogo Completo</a></li>
-        <li><a href="empresas.html">Ventas Corporativas</a></li>
+        <li><a href="empresas.html">Servicios para empresas</a></li>
         <li><a href="nosotros.html">Sobre Nosotros</a></li>
         <li><a href="contacto.html">Contacto</a></li>
       </ul>
@@ -68,7 +67,7 @@
     const params = new URLSearchParams(window.location.search);
     const id = parseInt(params.get('id')) || 1;
     const producto = PRODUCTOS.find(p => p.id === id) || PRODUCTOS[0];
-    document.title = `${producto.nombre} | Ferretería Waly`;
+    document.title = `${producto.nombre} | Logística Waly`;
 
     const imagenes = obtenerImagenesProducto(producto);
     document.getElementById('detalle-producto').innerHTML = `
@@ -96,7 +95,7 @@
 
         <div style="display:flex; gap:1rem; flex-wrap:wrap;">
           <button class="btn-primary" onclick="agregarAlCarrito(${producto.id})">+ Agregar a Cotización</button>
-          <a href="https://wa.me/51929696181?text=${encodeURIComponent('Hola Ferretería Waly, consulto stock de: ' + producto.nombre + ' (Cód: ' + producto.codigo + ')')}" target="_blank" class="btn-secondary" style="border-color:var(--dark); color:var(--dark);">Consultar por WhatsApp</a>
+          <a href="https://wa.me/51929696181?text=${encodeURIComponent('Hola Logística Waly, consulto stock de: ' + producto.nombre + ' (Cód: ' + producto.codigo + ')')}" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="border-color:var(--dark); color:var(--dark);">Consultar por WhatsApp</a>
         </div>
       </div>
     `;

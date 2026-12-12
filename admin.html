@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel Administrador | Ferretería Waly</title>
+  <title>Panel Administrador | Logística Waly</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
   <div class="top-bar">
-    <span>Modo Administrador — Ferretería Waly</span>
+    <span>Modo Administrador — Logística Waly</span>
     <a href="index.html">← Volver a la Tienda</a>
   </div>
 
@@ -18,7 +18,7 @@
       <h1 style="margin-bottom:1.5rem;">Ingresar al panel</h1>
       <div class="form-group">
         <label for="login-usuario">Usuario</label>
-        <input id="login-usuario" name="username" type="text" autocomplete="username" placeholder="Usuario administrador" required>
+        <input id="login-usuario" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuario administrador" required>
       </div>
       <div class="form-group">
         <label for="login-clave">Contraseña</label>
@@ -27,13 +27,31 @@
       <p id="login-error" role="alert" style="display:none;color:var(--danger);margin-bottom:1rem;"></p>
       <button id="login-submit" class="btn-primary" type="submit">Ingresar</button>
     </form>
+    <form id="form-setup-admin" class="form-box" style="display:none;">
+      <span class="marca">CONFIGURACIÓN INICIAL</span>
+      <h1 style="margin:.5rem 0;">Crear administrador</h1>
+      <p style="color:var(--text-muted);margin-bottom:1.4rem;">Crea tu acceso permanente. Solo se puede registrar un administrador y sus datos quedarán guardados en este equipo.</p>
+      <div class="form-group">
+        <label for="setup-usuario">Nombre de usuario</label>
+        <input id="setup-usuario" name="username" type="text" minlength="3" maxlength="80" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      </div>
+      <div class="form-group">
+        <label for="setup-clave">Contraseña (mínimo 12 caracteres)</label>
+        <input id="setup-clave" name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+      </div>
+      <div class="form-group">
+        <label for="setup-confirmar-clave">Repetir contraseña</label>
+        <input id="setup-confirmar-clave" name="confirm_password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required>
+      </div>
+      <p id="setup-error" role="alert" aria-live="polite" style="display:none;color:var(--danger);margin-bottom:1rem;"></p>
+      <button id="setup-submit" class="btn-primary" type="submit">Crear administrador y entrar</button>
+    </form>
   </main>
 
   <header id="admin-header" class="main-header" style="display:none;">
     <div class="logo">
       <a href="index.html">
-        <span class="logo-icon">W</span>
-        <span>Admin <strong>Waly</strong></span>
+        <img class="logo-image" src="img/logo-waly-transparent-256.png" alt="Logística Waly">
       </a>
     </div>
     <button id="logout-admin" class="page-btn" type="button">Cerrar sesión</button>
@@ -59,7 +77,8 @@
       <article class="metric-card"><small>Stock bajo</small><strong id="metric-stock-bajo">0</strong><span>Menos de 5 unidades</span></article>
       <article class="metric-card"><small>Galerías</small><strong id="metric-galerias">0</strong><span>Productos con fotos</span></article>
     </section>
-    <div id="caja-form" class="form-box" style="display:none; margin-bottom:2rem;"></div>
+    <div id="admin-editor-backdrop" class="admin-editor-backdrop" aria-hidden="true" hidden></div>
+    <div id="caja-form" class="form-box" role="dialog" aria-modal="true" aria-labelledby="editor-titulo" aria-hidden="true" style="display:none;"></div>
 
     <section class="form-box admin-card" aria-labelledby="inventario-titulo">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
@@ -109,6 +128,7 @@
     const MAX_IMAGEN_BYTES = 4 * 1024 * 1024;
     let imagenesProducto = [];
     let procesandoImagenes = false;
+    let elementoActivadorFormulario = null;
 
     function escaparHTML(valor) {
       return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
@@ -127,6 +147,31 @@
       const error = document.getElementById('login-error');
       error.textContent = mensaje;
       error.style.display = 'block';
+    }
+
+    function mostrarConfiguracionInicial() {
+      document.getElementById('form-login-admin').style.display = 'none';
+      document.getElementById('form-setup-admin').style.display = 'block';
+    }
+
+    function mostrarErrorConfiguracion(mensaje) {
+      const error = document.getElementById('setup-error');
+      error.textContent = mensaje;
+      error.style.display = 'block';
+    }
+
+    function cerrarFormulario() {
+      if (procesandoImagenes) return;
+      const box = document.getElementById('caja-form');
+      box.style.display = 'none';
+      box.setAttribute('aria-hidden', 'true');
+      box.classList.remove('admin-editor-modal');
+      document.getElementById('admin-editor-backdrop').hidden = true;
+      document.body.classList.remove('admin-editor-open');
+      if (elementoActivadorFormulario && elementoActivadorFormulario.isConnected) {
+        elementoActivadorFormulario.focus();
+      }
+      elementoActivadorFormulario = null;
     }
 
     async function revisarRespuestaAdmin(res) {
@@ -150,7 +195,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            username: document.getElementById('login-usuario').value,
+            username: document.getElementById('login-usuario').value.trim(),
             password: document.getElementById('login-clave').value
           })
         });
@@ -160,6 +205,33 @@
         mostrarPanelAdmin();
       } catch (e) {
         mostrarErrorLogin(e.message || 'No se pudo conectar con el servidor.');
+      } finally {
+        boton.disabled = false;
+      }
+    });
+
+    document.getElementById('form-setup-admin').addEventListener('submit', async event => {
+      event.preventDefault();
+      const boton = document.getElementById('setup-submit');
+      const error = document.getElementById('setup-error');
+      error.style.display = 'none';
+      boton.disabled = true;
+      try {
+        const res = await fetch('/api/admin/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('setup-usuario').value,
+            password: document.getElementById('setup-clave').value,
+            confirm_password: document.getElementById('setup-confirmar-clave').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'No se pudo crear el administrador.');
+        if (!data.ok) throw new Error('No se pudo crear el administrador.');
+        mostrarPanelAdmin();
+      } catch (e) {
+        mostrarErrorConfiguracion(e.message || 'No se pudo conectar con el servidor.');
       } finally {
         boton.disabled = false;
       }
@@ -232,7 +304,12 @@
         return;
       }
       const box = document.getElementById('caja-form');
+      elementoActivadorFormulario = document.activeElement;
       box.style.display = 'block';
+      box.classList.add('admin-editor-modal');
+      box.setAttribute('aria-hidden', 'false');
+      document.getElementById('admin-editor-backdrop').hidden = false;
+      document.body.classList.add('admin-editor-open');
       const esNuevo = !prod;
       const p = prod || {
         id: Date.now(),
@@ -249,7 +326,10 @@
         : [];
 
       box.innerHTML = `
-        <h2 style="margin-bottom:1rem;">${esNuevo ? 'Agregar nuevo producto' : 'Editar producto'}</h2>
+        <div class="admin-editor-heading">
+          <h2 id="editor-titulo">${esNuevo ? 'Agregar nuevo producto' : 'Editar producto'}</h2>
+          <button id="cerrar-formulario" class="admin-editor-close" type="button" aria-label="Cerrar ventana de edición" onclick="cerrarFormulario()">×</button>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
           <div class="form-group"><label for="f-cod">Código</label><input id="f-cod" value="${escaparHTML(p.codigo)}" required></div>
           <div class="form-group"><label for="f-nom">Nombre</label><input id="f-nom" value="${escaparHTML(p.nombre)}" required></div>
@@ -271,17 +351,32 @@
             <button type="button" id="seleccionar-imagenes">Selecciona archivos</button>
             <input id="input-imagenes" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
           </div>
+          <div class="image-url-tools">
+            <button type="button" id="buscar-foto-producto" class="page-btn">Buscar foto real ↗</button>
+            <div class="image-url-entry">
+              <input id="input-url-imagen" type="url" inputmode="url" autocomplete="url" placeholder="Pega la URL directa de la foto (https://...)" aria-label="URL directa de la fotografía">
+              <button type="button" id="agregar-url-imagen" class="page-btn">Agregar URL</button>
+            </div>
+            <small>Busca una foto del producto, copia la dirección de la imagen y agrégala aquí. Después guarda el producto.</small>
+          </div>
           <p id="image-upload-status" class="image-upload-status" role="status" aria-live="polite"></p>
           <div id="image-previews" class="image-previews"></div>
         </section>
         <div style="display:flex;gap:0.8rem;margin-top:0.5rem;flex-wrap:wrap;">
           <button id="guardar-producto" class="btn-primary" onclick="guardar(${p.id}, ${esNuevo})">Guardar en servidor</button>
-          <button id="cancelar-formulario" class="page-btn" onclick="document.getElementById('caja-form').style.display='none'">Cancelar</button>
+          <button id="cancelar-formulario" class="page-btn" onclick="cerrarFormulario()">Cancelar</button>
         </div>
       `;
       conectarGestorImagenes(box);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      box.querySelector('#f-cod').focus({ preventScroll: true });
     }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !document.getElementById('caja-form').hidden &&
+          getComputedStyle(document.getElementById('caja-form')).display !== 'none') {
+        cerrarFormulario();
+      }
+    });
 
     function renderizarImagenes() {
       const previews = document.getElementById('image-previews');
@@ -389,10 +484,12 @@
       const input = document.getElementById('input-imagenes');
       const botonGuardar = document.getElementById('guardar-producto');
       const botonCancelar = document.getElementById('cancelar-formulario');
+      const botonCerrar = document.getElementById('cerrar-formulario');
       botonSeleccion.disabled = true;
       input.disabled = true;
       botonGuardar.disabled = true;
       botonCancelar.disabled = true;
+      botonCerrar.disabled = true;
       if (seleccion.length > cupos) {
         mostrarEstadoImagen(`Solo se agregarán ${cupos} imágenes para respetar el máximo de ${MAX_IMAGENES}.`);
       } else {
@@ -412,6 +509,7 @@
       input.disabled = false;
       botonGuardar.disabled = false;
       botonCancelar.disabled = false;
+      botonCerrar.disabled = false;
       const resumen = `${imagenesProducto.length} de ${MAX_IMAGENES} imágenes listas.`;
       mostrarEstadoImagen(errores.length ? `${resumen} ${errores.join(' ')}` : resumen, errores.length > 0);
     }
@@ -420,6 +518,22 @@
       const input = box.querySelector('#input-imagenes');
       const dropzone = box.querySelector('#image-dropzone');
       box.querySelector('#seleccionar-imagenes').addEventListener('click', () => input.click());
+      box.querySelector('#buscar-foto-producto').addEventListener('click', () => {
+        const nombre = document.getElementById('f-nom').value.trim();
+        const marca = document.getElementById('f-mar').value.trim();
+        const categoria = NOMBRES_CAT[document.getElementById('f-cat').value] || '';
+        const busqueda = [nombre, marca, categoria, 'producto'].filter(Boolean).join(' ');
+        if (!nombre) {
+          mostrarEstadoImagen('Escribe primero el nombre del producto para buscar una foto.', true);
+          document.getElementById('f-nom').focus({ preventScroll: true });
+          return;
+        }
+        const urlBusqueda = new URL('https://www.google.com/search');
+        urlBusqueda.searchParams.set('tbm', 'isch');
+        urlBusqueda.searchParams.set('q', busqueda);
+        window.open(urlBusqueda.href, '_blank', 'noopener,noreferrer');
+      });
+      box.querySelector('#agregar-url-imagen').addEventListener('click', () => agregarImagenDesdeURL(box));
       input.addEventListener('change', async () => {
         await agregarImagenes(input.files);
         input.value = '';
@@ -450,6 +564,68 @@
         mostrarEstadoImagen(`${imagenesProducto.length} de ${MAX_IMAGENES} imágenes.`);
       });
       renderizarImagenes();
+    }
+
+    function agregarImagenDesdeURL(box) {
+      if (procesandoImagenes) {
+        mostrarEstadoImagen('Espera a que termine el procesamiento actual.', true);
+        return;
+      }
+      if (imagenesProducto.length >= MAX_IMAGENES) {
+        mostrarEstadoImagen(`El máximo permitido es ${MAX_IMAGENES} imágenes.`, true);
+        return;
+      }
+
+      const entrada = box.querySelector('#input-url-imagen');
+      let url;
+      try {
+        url = new URL(entrada.value.trim());
+      } catch {
+        mostrarEstadoImagen('Pega una URL válida de una imagen.', true);
+        entrada.focus();
+        return;
+      }
+      if (url.protocol !== 'https:' || url.username || url.password) {
+        mostrarEstadoImagen('La foto debe tener una URL HTTPS válida.', true);
+        entrada.focus();
+        return;
+      }
+
+      const boton = box.querySelector('#agregar-url-imagen');
+      const imagenPrueba = new Image();
+      const controles = [
+        box.querySelector('#buscar-foto-producto'),
+        box.querySelector('#seleccionar-imagenes'),
+        box.querySelector('#input-imagenes'),
+        boton,
+        box.querySelector('#guardar-producto'),
+        box.querySelector('#cancelar-formulario'),
+        box.querySelector('#cerrar-formulario')
+      ];
+      let verificacionFinalizada = false;
+      procesandoImagenes = true;
+      controles.forEach(control => { control.disabled = true; });
+      mostrarEstadoImagen('Comprobando la imagen…');
+      const temporizador = window.setTimeout(() => finalizar(false), 12000);
+      imagenPrueba.onload = () => finalizar(true);
+      imagenPrueba.onerror = () => finalizar(false);
+      imagenPrueba.src = url.href;
+
+      function finalizar(imagenValida) {
+        if (verificacionFinalizada) return;
+        verificacionFinalizada = true;
+        window.clearTimeout(temporizador);
+        procesandoImagenes = false;
+        controles.forEach(control => { control.disabled = false; });
+        if (!imagenValida) {
+          mostrarEstadoImagen('No se pudo cargar esa imagen. Usa una URL directa HTTPS de una foto accesible.', true);
+          return;
+        }
+        imagenesProducto.push(url.href);
+        entrada.value = '';
+        renderizarImagenes();
+        mostrarEstadoImagen(`${imagenesProducto.length} de ${MAX_IMAGENES} imágenes listas. Guarda el producto para publicar los cambios.`);
+      }
     }
 
     function editar(id) {
@@ -498,7 +674,7 @@
           const i = PRODUCTOS.findIndex(x => x.id === id);
           if (i !== -1) PRODUCTOS[i] = { ...PRODUCTOS[i], ...producto };
         }
-        document.getElementById('caja-form').style.display = 'none';
+        cerrarFormulario();
         renderAdmin();
         alert('Guardado correctamente');
       }
@@ -534,6 +710,7 @@
       .then(revisarRespuestaAdmin)
       .then(data => {
         if (data.authenticated) mostrarPanelAdmin();
+        else if (data.setup_required) mostrarConfiguracionInicial();
       })
       .catch(e => mostrarErrorLogin(e.message || 'No se pudo conectar con el servidor.'));
   </script>

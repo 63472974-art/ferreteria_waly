@@ -3,133 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contacto | Ferretería Waly</title>
+  <meta name="theme-color" content="#102a43">
+  <title>Contacto | Logística Waly</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
   <div class="top-bar">
     <span>Atención: Lun - Sáb 7:30 a.m. - 6:30 p.m.</span>
-    <a href="https://wa.me/51929696181" target="_blank">Pedidos por WhatsApp: +51 929 696 181</a>
+    <a href="https://wa.me/51929696181" target="_blank" rel="noopener noreferrer">WhatsApp: +51 929 696 181</a>
   </div>
-
   <header class="main-header">
-    <div class="logo">
-      <a href="index.html">
-        <span class="logo-icon">W</span>
-        <span>Ferretería <strong>Waly</strong></span>
-      </a>
-    </div>
-
-    <form class="search-bar" action="catalogo.html" method="GET">
-      <input type="text" name="q" placeholder="Buscar productos...">
-      <button type="submit">Buscar</button>
+    <div class="logo"><a href="index.html" aria-label="Logística Waly, inicio"><img class="logo-image" src="img/logo-waly-transparent-256.png" alt="Logística Waly"></a></div>
+    <form class="search-bar" action="catalogo.html" method="GET" role="search">
+      <input type="search" name="q" aria-label="Buscar productos" placeholder="Buscar productos..."><button type="submit">Buscar</button>
     </form>
-
-    <nav class="main-nav">
-      <ul>
-        <li><a href="index.html">Inicio</a></li>
-        <li><a href="catalogo.html">Catálogo</a></li>
-        <li><a href="empresas.html">Empresas</a></li>
-        <li><a href="nosotros.html">Nosotros</a></li>
-        <li><a href="contacto.html" class="active">Contacto</a></li>
-        <li><button class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
-      </ul>
-    </nav>
+    <nav class="main-nav" aria-label="Navegación principal"><ul>
+      <li><a href="index.html">Inicio</a></li><li><a href="nosotros.html">Nosotros</a></li>
+      <li><a href="catalogo.html">Productos</a></li><li><a href="empresas.html">Servicios</a></li>
+      <li><a href="contacto.html" class="active">Contacto</a></li><li><button type="button" class="btn-carrito">Cotizar <span class="badge-count">0</span></button></li>
+    </ul></nav>
   </header>
 
-  <section style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:2.5rem; align-items:start;">
-    <div>
-      <div class="section-header" style="margin-bottom:1.2rem;">
-        <div>
-          <h2>Visítanos o Escríbenos</h2>
-          <p>Estamos listos para asesorarte en tus proyectos de construcción o remodelación</p>
+  <main>
+    <section class="page-intro">
+      <span class="eyebrow">Estamos para ayudarte</span>
+      <h1>Hablemos de tu próximo proyecto</h1>
+      <p>Escríbenos para consultar productos, disponibilidad, despachos o cotizaciones.</p>
+    </section>
+    <section class="contact-layout">
+      <div>
+        <span class="section-kicker">Canales de atención</span>
+        <h2 style="margin:.4rem 0 1.2rem;color:var(--dark);">Visítanos o escríbenos</h2>
+        <div class="contact-info">
+          <div class="contact-detail"><strong>Dirección</strong><span>Jr. La Convención N.° 115, Quillabamba, Perú</span></div>
+          <div class="contact-detail"><strong>WhatsApp Ventas</strong><a href="https://wa.me/51929696181" target="_blank" rel="noopener noreferrer">+51 929 696 181</a></div>
+          <div class="contact-detail"><strong>Correo electrónico</strong><a href="mailto:ventas@ferreteriawaly.com">ventas@ferreteriawaly.com</a></div>
+          <div class="contact-detail"><strong>Horario de atención</strong><span>Lunes a sábado de 7:30 a.m. a 6:30 p.m.</span></div>
+        </div>
+        <div class="form-box" style="padding:.65rem;margin-top:1rem;">
+          <iframe
+            src="https://www.google.com/maps?q=Jr.%20La%20Convenci%C3%B3n%20115%2C%20Quillabamba%2C%20Per%C3%BA&amp;output=embed"
+            title="Mapa de Logística Waly, Jr. La Convención N.° 115, Quillabamba"
+            width="100%" height="250" style="border:0;border-radius:7px;"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen>
+          </iframe>
         </div>
       </div>
-      
-      <div class="form-box" style="margin-bottom:1.5rem;">
-        <p style="margin-bottom:0.9rem;"><strong>Dirección:</strong> Av. Principal 123, Ciudad</p>
-        <p style="margin-bottom:0.9rem;"><strong>WhatsApp Ventas:</strong> <a href="https://wa.me/51929696181" target="_blank" style="color:var(--primary-dark); font-weight:700;">+51 929 696 181</a></p>
-        <p style="margin-bottom:0.9rem;"><strong>Correo Electrónico:</strong> ventas@ferreteriawaly.com</p>
-        <p><strong>Horario de Atención:</strong> Lunes a Sábado de 7:30 a.m. a 6:30 p.m.</p>
+      <div class="form-box">
+        <h2 style="margin-bottom:.4rem;">Envíanos una consulta</h2>
+        <p style="color:var(--text-muted);font-size:.92rem;margin-bottom:1.4rem;">Completa el formulario y continuaremos la conversación por WhatsApp.</p>
+        <form id="form-contacto">
+          <div class="form-group"><label for="con-nombre">Nombre completo</label><input type="text" id="con-nombre" autocomplete="name" required placeholder="Tu nombre"></div>
+          <div class="form-group"><label for="con-tel">Teléfono / WhatsApp</label><input type="tel" id="con-tel" autocomplete="tel" required placeholder="Tu número de contacto"></div>
+          <div class="form-group"><label for="con-asunto">Asunto</label>
+            <select id="con-asunto">
+              <option value="Consulta de stock y precios">Consulta de stock / precios</option>
+              <option value="Despacho a domicilio / obra">Despacho a domicilio / obra</option>
+              <option value="Asesoría técnica">Asesoría técnica</option><option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="con-mensaje">Mensaje</label><textarea id="con-mensaje" rows="4" required placeholder="¿En qué podemos ayudarte?"></textarea></div>
+          <button type="submit" class="btn-primary" style="width:100%;justify-content:center;">Enviar mensaje por WhatsApp</button>
+        </form>
       </div>
-
-      <div class="form-box" style="padding:0.8rem;">
-        <iframe 
-          src="https://www.google.com/maps?q=Quillabamba,Peru&output=embed" 
-          width="100%" 
-          height="240" 
-          style="border:0; border-radius:8px;" 
-          allowfullscreen="" 
-          loading="lazy">
-        </iframe>
-      </div>
-    </div>
-
-    <div class="form-box">
-      <h2 style="margin-bottom:0.4rem;">Envíanos una Consulta</h2>
-      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">Te respondemos al instante por WhatsApp con disponibilidad y precios.</p>
-
-      <form id="form-contacto">
-        <div class="form-group">
-          <label>Nombre Completo</label>
-          <input type="text" id="con-nombre" required placeholder="Tu nombre">
-        </div>
-        <div class="form-group">
-          <label>Teléfono / WhatsApp</label>
-          <input type="tel" id="con-tel" required placeholder="999 999 999">
-        </div>
-        <div class="form-group">
-          <label>Asunto</label>
-          <select id="con-asunto">
-            <option value="Consulta de stock y precios">Consulta de stock / precios</option>
-            <option value="Despacho a domicilio / obra">Despacho a domicilio / obra</option>
-            <option value="Asesoría técnica">Asesoría técnica</option>
-            <option value="Otro">Otro</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Mensaje</label>
-          <textarea id="con-mensaje" rows="4" required placeholder="¿En qué podemos ayudarte?"></textarea>
-        </div>
-        <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Enviar Mensaje por WhatsApp</button>
-      </form>
-    </div>
-  </section>
-
+    </section>
+  </main>
   <footer class="main-footer">
-    <div class="footer-col">
-      <h4>Ferretería Waly</h4>
-      <p>Av. Principal 123, Ciudad.</p>
-      <p style="margin-top:0.5rem;">WhatsApp: +51 929 696 181</p>
-    </div>
-    <div class="footer-col">
-      <h4>Enlaces Rápidos</h4>
-      <ul>
-        <li><a href="catalogo.html">Catálogo Completo</a></li>
-        <li><a href="empresas.html">Ventas Corporativas</a></li>
-        <li><a href="nosotros.html">Sobre Nosotros</a></li>
-        <li><a href="contacto.html">Contacto</a></li>
-      </ul>
-    </div>
-    <div class="footer-col">
-      <h4>Métodos de Pago</h4>
-      <p>Efectivo, Transferencias Bancarias, Yape, Plin y Tarjetas.</p>
-    </div>
+    <div class="footer-col"><h4>Logística Waly</h4><p>Productos, abastecimiento y atención personalizada.</p><p style="margin-top:.6rem;">WhatsApp: +51 929 696 181</p></div>
+    <div class="footer-col"><h4>Explora</h4><ul><li><a href="catalogo.html">Catálogo</a></li><li><a href="empresas.html">Servicios</a></li><li><a href="nosotros.html">Nosotros</a></li></ul></div>
+    <div class="footer-col"><h4>Horario</h4><p>Lunes a sábado de 7:30 a.m. a 6:30 p.m.</p><p style="margin-top:.6rem;">ventas@ferreteriawaly.com</p></div>
   </footer>
-
-  <script src="js/catalogo.js"></script>
   <script src="js/app.js"></script>
   <script>
-    document.getElementById('form-contacto').addEventListener('submit', (e) => {
-      e.preventDefault();
+    document.getElementById('form-contacto').addEventListener('submit', event => {
+      event.preventDefault();
       const nombre = document.getElementById('con-nombre').value;
-      const tel = document.getElementById('con-tel').value;
+      const telefono = document.getElementById('con-tel').value;
       const asunto = document.getElementById('con-asunto').value;
       const mensaje = document.getElementById('con-mensaje').value;
-
-      const text = `Hola *Ferretería Waly*, soy *${nombre}* (${tel}).\n*Asunto:* ${asunto}\n\n${mensaje}`;
-      window.open(`https://wa.me/51929696181?text=${encodeURIComponent(text)}`, '_blank');
+      const texto = `Hola *Logística Waly*, soy *${nombre}* (${telefono}).\n*Asunto:* ${asunto}\n\n${mensaje}`;
+      window.open(`https://wa.me/51929696181?text=${encodeURIComponent(texto)}`, '_blank', 'noopener,noreferrer');
     });
   </script>
 </body>
