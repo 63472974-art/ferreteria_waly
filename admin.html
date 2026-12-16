@@ -129,6 +129,7 @@
     let imagenesProducto = [];
     let procesandoImagenes = false;
     let elementoActivadorFormulario = null;
+    let editorCloseTimer = null;
 
     function escaparHTML(valor) {
       return String(valor ?? '').replace(/[&<>"']/g, caracter => ({
@@ -163,15 +164,23 @@
     function cerrarFormulario() {
       if (procesandoImagenes) return;
       const box = document.getElementById('caja-form');
-      box.style.display = 'none';
-      box.setAttribute('aria-hidden', 'true');
-      box.classList.remove('admin-editor-modal');
-      document.getElementById('admin-editor-backdrop').hidden = true;
-      document.body.classList.remove('admin-editor-open');
-      if (elementoActivadorFormulario && elementoActivadorFormulario.isConnected) {
-        elementoActivadorFormulario.focus();
-      }
-      elementoActivadorFormulario = null;
+      const backdrop = document.getElementById('admin-editor-backdrop');
+      if (box.style.display === 'none' || box.classList.contains('is-closing')) return;
+      box.classList.add('is-closing');
+      backdrop.classList.add('is-closing');
+      window.clearTimeout(editorCloseTimer);
+      editorCloseTimer = window.setTimeout(() => {
+        box.style.display = 'none';
+        box.setAttribute('aria-hidden', 'true');
+        box.classList.remove('admin-editor-modal', 'is-closing');
+        backdrop.classList.remove('is-closing');
+        backdrop.hidden = true;
+        document.body.classList.remove('admin-editor-open');
+        if (elementoActivadorFormulario && elementoActivadorFormulario.isConnected) {
+          elementoActivadorFormulario.focus();
+        }
+        elementoActivadorFormulario = null;
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
     }
 
     async function revisarRespuestaAdmin(res) {
@@ -304,6 +313,9 @@
         return;
       }
       const box = document.getElementById('caja-form');
+      window.clearTimeout(editorCloseTimer);
+      box.classList.remove('is-closing');
+      document.getElementById('admin-editor-backdrop').classList.remove('is-closing');
       elementoActivadorFormulario = document.activeElement;
       box.style.display = 'block';
       box.classList.add('admin-editor-modal');

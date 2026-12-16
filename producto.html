@@ -101,7 +101,14 @@
     `;
 
     function seleccionarImagenProducto(indice) {
-      document.getElementById('imagen-principal').src = imagenes[indice];
+      const imagenPrincipal = document.getElementById('imagen-principal');
+      if (!imagenes[indice]) return;
+      if (imagenPrincipal.getAttribute('src') !== imagenes[indice]) {
+        imagenPrincipal.classList.add('is-changing');
+        imagenPrincipal.onload = () => imagenPrincipal.classList.remove('is-changing');
+        imagenPrincipal.onerror = () => imagenPrincipal.classList.remove('is-changing');
+        imagenPrincipal.src = imagenes[indice];
+      }
       document.querySelectorAll('.product-thumbnail').forEach((boton, i) => {
         boton.classList.toggle('active', i === indice);
       });

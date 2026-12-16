@@ -68,6 +68,11 @@ function agregarAlCarrito(id) {
     });
   }
   guardarCarrito();
+  document.querySelectorAll('.badge-count').forEach(badge => {
+    badge.classList.remove('is-bumping');
+    requestAnimationFrame(() => badge.classList.add('is-bumping'));
+    badge.addEventListener('animationend', () => badge.classList.remove('is-bumping'), { once: true });
+  });
   mostrarToast(`Agregado: ${prod.nombre}`);
 }
 
@@ -76,13 +81,13 @@ function mostrarToast(msg) {
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'waly-toast';
-    toast.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:0.85rem 1.25rem;border-radius:10px;font-size:0.9rem;font-weight:600;z-index:2000;border-left:4px solid #d97706;box-shadow:0 10px 25px rgba(0,0,0,0.25);transition:0.3s;';
+    toast.className = 'waly-toast';
     document.body.appendChild(toast);
   }
   toast.textContent = msg;
-  toast.style.opacity = '1';
+  requestAnimationFrame(() => toast.classList.add('is-visible'));
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 2400);
+  window._toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2400);
 }
 
 // ================= MODAL COTIZACIÓN =================
@@ -732,6 +737,50 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   actualizarAccesoCliente();
 
+  document.querySelectorAll('.main-nav').forEach((nav, index) => {
+    const header = nav.closest('.main-header');
+    if (!header || header.querySelector('.mobile-menu-toggle')) return;
+    if (!nav.id) nav.id = `main-nav-${index + 1}`;
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'mobile-menu-toggle';
+    toggle.setAttribute('aria-controls', nav.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<span class="mobile-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span><span>Menú</span>';
+    header.insertBefore(toggle, nav);
+
+    const setMenuOpen = open => {
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => {
+      setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    nav.addEventListener('click', event => {
+      if (event.target.closest('a')) setMenuOpen(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    });
+  });
+
+  const actualizarHeader = () => {
+    document.querySelectorAll('.main-header').forEach(header => {
+      header.classList.toggle('is-scrolled', window.scrollY > 24);
+    });
+  };
+  let scrollPending = false;
+  window.addEventListener('scroll', () => {
+    if (scrollPending) return;
+    scrollPending = true;
+    requestAnimationFrame(() => {
+      actualizarHeader();
+      scrollPending = false;
+    });
+  }, { passive: true });
+  actualizarHeader();
+
   if (!document.querySelector('.whatsapp-float')) {
     const whatsapp = document.createElement('a');
     whatsapp.className = 'whatsapp-float';
@@ -743,7 +792,9 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(whatsapp);
   }
 
-  if ('IntersectionObserver' in window) {
+  const reducirMovimiento = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reducirMovimiento) {
     const revealObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -751,11 +802,32 @@ document.addEventListener('DOMContentLoaded', () => {
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { rootMargin: '0px 0px -32px 0px', threshold: 0.08 });
 
-    document.querySelectorAll('main > section, .catalogo-layout, #detalle-producto').forEach(element => {
+    const revealSelector = '.hero-content, .page-intro, .section-header, .split-section > *, ' +
+      '.mission-grid > *, .service-grid > *, .servicios > *, .contact-detail, .form-box, ' +
+      '.card-cat, .producto-card, .marca-badge';
+    const observarReveal = (element, indice = 0) => {
+      if (element.classList.contains('reveal')) return;
       element.classList.add('reveal');
+      element.style.setProperty('--reveal-delay', `${Math.min(indice % 5, 4) * 35}ms`);
       revealObserver.observe(element);
+    };
+    document.querySelectorAll(revealSelector).forEach((element, index) => observarReveal(element, index));
+
+    const productosObserver = new MutationObserver(records => {
+      records.forEach(record => {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType !== Node.ELEMENT_NODE) return;
+          if (node.matches('.producto-card')) {
+            observarReveal(node, Array.from(node.parentElement.children).indexOf(node));
+          }
+          node.querySelectorAll('.producto-card').forEach((card, index) => observarReveal(card, index));
+        });
+      });
+    });
+    document.querySelectorAll('.grid-productos').forEach(grid => {
+      productosObserver.observe(grid, { childList: true });
     });
     document.documentElement.classList.add('reveal-ready');
   }
